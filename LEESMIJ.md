@@ -21,4 +21,4 @@ Open daarna http://localhost:8000. Het script werkt elk uur bij (om :05). Met de
 
 ## Online via GitHub Pages
 
-De site staat op https://routeai-rick.github.io/commodity-curve-monitor/. De workflow haalt elk uur nieuwe prijzen op en zet de site online via GitHub Pages (Settings → Pages → Source: GitHub Actions). Voor een publieke repository is dat gratis en zonder limiet op het aantal deploys. Netlify wordt niet meer gebruikt, omdat elke deploy daar credits kost.
+De site staat op https://curves.routeai.nl/. De workflow haalt elk uur nieuwe prijzen op en zet de site online via GitHub Pages (Settings → Pages → Source: GitHub Actions). Voor een publieke repository is dat gratis en zonder limiet op het aantal deploys. Netlify wordt niet meer gebruikt, omdat elke deploy daar credits kost.

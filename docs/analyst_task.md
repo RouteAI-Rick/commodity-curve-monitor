@@ -1,7 +1,7 @@
 # Daily analyst note (scheduled Claude task)
 
 Every weekday at 07:37 (Amsterdam) a scheduled Claude task in the cloud reviews the latest curve
-data from the live site (https://routeai-rick.github.io/commodity-curve-monitor/snapshot.json and
+data from the live site (https://curves.routeai.nl/snapshot.json and
 commentary.json), writes a short qualification with its reasoning in English and Dutch, and pushes
 it to this repository. The push starts the workflow, which deploys the note to GitHub Pages.
 

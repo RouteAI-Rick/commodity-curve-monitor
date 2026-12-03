@@ -47,7 +47,7 @@ python scripts/monitor.py --no-fetch              # rebuild site files from the 
 2. Settings → Pages → Source: **GitHub Actions**.
 3. Start the workflow once by hand (Actions → *Update prices and deploy* → Run workflow). The first run loads the history (a few minutes); after that it runs every hour at :07 and on every push to `site/` or `scripts/`.
 
-Site: https://routeai-rick.github.io/commodity-curve-monitor/. For a public repository both the Actions
+Site: https://curves.routeai.nl/. For a public repository both the Actions
 minutes and Pages deploys are free. (The site used to be on Netlify; on Netlify's credit-based plans every
 production deploy costs credits, which does not work with hourly updates.)
 
