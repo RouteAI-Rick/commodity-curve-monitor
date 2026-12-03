@@ -21,6 +21,20 @@ Output: `site/analyst_note.json`
 
 Each note is also appended as one line to `site/analyst_notes_history.jsonl`.
 
+### Text format (rendered by `site/index.html`)
+
+`en`, `nl` and the `items` texts use a light markdown that the page renders:
+
+- a line starting with `- ` is a bullet; consecutive bullets form one list;
+- `**text**` is bold;
+- an empty line separates paragraphs. Nothing else (no headings, links or HTML).
+
+Write `en`/`nl` as: one bold headline sentence (what matters most today), an empty line, 3–6 bullets
+that each start with a bold commodity name (`- **WTI:** ...`) and bold the key number, then
+`**Data caveats**` (NL: `**Kanttekeningen bij de data**`) with its own bullets, kept separate from
+the market signals. Item texts are one or two sentences; the page puts the commodity name in front.
+Plain text without markdown still renders as a paragraph.
+
 ## Prompt used by the task
 
 > You are the daily curve analyst for the Commodity Curve Monitor, a personal pilot that tracks
