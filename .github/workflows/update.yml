@@ -1,0 +1,64 @@
+name: Update prices and deploy
+
+on:
+  schedule:
+    - cron: "7 * * * *"        # every hour at :07 (UTC)
+  workflow_dispatch:            # run manually from the Actions tab
+  push:
+    branches: [main]
+    paths: ["site/**", "scripts/**", "data/eia_curves.json"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-and-deploy
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+      TZ: Europe/Amsterdam
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      # The SQLite database is kept between runs in the Actions cache (not in git),
+      # so price history keeps growing without bloating the repository.
+      - name: Restore database
+        uses: actions/cache/restore@v4
+        with:
+          path: data/monitor.db
+          key: monitor-db-${{ github.run_id }}
+          restore-keys: monitor-db-
+
+      - name: Fetch prices and build site data
+        run: python scripts/monitor.py --once
+
+      - name: Save database
+        uses: actions/cache/save@v4
+        with:
+          path: data/monitor.db
+          key: monitor-db-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Deploy to Netlify
+        if: env.NETLIFY_AUTH_TOKEN != '' && env.NETLIFY_SITE_ID != ''
+        run: npx -y netlify-cli deploy --prod --dir site --no-build --site "$NETLIFY_SITE_ID" --message "data update $(date -u +%Y-%m-%dT%H:%MZ)"
+
+      - name: Keep site data as artifact (when Netlify is not configured)
+        if: env.NETLIFY_AUTH_TOKEN == '' || env.NETLIFY_SITE_ID == ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: site/
+          retention-days: 3

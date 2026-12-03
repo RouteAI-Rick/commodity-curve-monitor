@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commodity Curve Monitor</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1518);--ink:light-dark(#10232a,#e6eef0);--mute:light-dark(#5b6b70,#94a5aa);
+--line:light-dark(#dde4e6,#26343a);--panel:light-dark(#f3f6f6,#152024);--petrol:light-dark(#0f3b47,#7fc4d4);
+--ochre:light-dark(#c98f0a,#e8b23a);--con:light-dark(#1f5fbf,#6ea8ff);--bwd:light-dark(#c2361f,#ff7a63);--flat:light-dark(#8a7a2e,#d6c26a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 8px;font-weight:800}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.1;margin:0 0 6px;font-weight:800}
+p{margin:0 0 12px;max-width:72ch}.mute{color:var(--mute)}.small{font-size:13px}
+.top{background:var(--petrol);color:light-dark(#fff,#0e1518)}.top .mute{color:light-dark(#bcd3d8,#1d3a42)}
+.head{display:flex;justify-content:space-between;align-items:start;gap:16px;flex-wrap:wrap}
+.lang{display:flex;border:1px solid light-dark(rgba(255,255,255,.4),rgba(0,0,0,.3));border-radius:8px;overflow:hidden}
+.lang button{background:none;border:0;color:inherit;min-height:40px;min-width:48px;font:inherit;font-weight:700;cursor:pointer}
+.lang button[aria-pressed=true]{background:light-dark(#fff,#0e1518);color:light-dark(#0f3b47,#7fc4d4)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:20px}
+.tile{background:light-dark(rgba(255,255,255,.08),rgba(0,0,0,.08));border-radius:10px;padding:14px 16px}
+.tile b{display:block;font-size:clamp(26px,3vw,34px);font-weight:800;white-space:nowrap}.tile span{font-size:13px;display:block;margin-top:4px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:var(--bg)}
+.card h3{margin:0 0 6px;font-size:17px}.card p{font-size:15px;margin:0}
+.card.analyst{border-left:4px solid var(--ochre)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:14px 0}
+label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+select,input,button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 10px}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:44px;background:none;cursor:pointer;padding:8px 11px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.seg button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--ochre);outline-offset:1px}
+.fig{position:relative;min-height:380px}.fig>div{position:absolute;inset:0}.fig.sm{min-height:300px}
+.alt{background:var(--panel)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:28px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:700;font-size:14px;color:#fff;white-space:nowrap}
+.b-con,.r-low{background:var(--con)}.b-bwd,.r-high{background:var(--bwd)}.b-flat,.r-elevated{background:var(--flat);color:#111}.b-na{background:var(--line);color:var(--mute)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;margin:14px 0;font-size:15px}.kv b{text-align:right;white-space:nowrap}
+.kv .sec{grid-column:1/-1;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.note{border-left:3px solid var(--ochre);padding:4px 0 4px 12px;margin:12px 0;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:14px}
+.stats div{background:var(--bg);padding:10px 14px}.stats b{display:block;font-size:20px;white-space:nowrap}.stats span{font-size:13px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:600}td.n,th.n{text-align:right;white-space:nowrap}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--panel)}.scroll{overflow-x:auto}
+.grp td{background:var(--panel);font-weight:700;cursor:default;font-size:13px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<div class="head"><h1>Commodity Curve Monitor</h1>
+<div class="lang" role="group" aria-label="Language"><button type="button" data-l="en">EN</button><button type="button" data-l="nl">NL</button></div></div>
+<p class="mute" id="upd" data-t="loading"></p>
+<div class="tiles" id="tiles"></div>
+</div></header>
+
+<section class="band"><div class="wrap">
+<h2 data-t="assessTitle"></h2>
+<div class="notes">
+<div class="card analyst" id="analyst" hidden><h3 id="anH"></h3><p id="anP"></p></div>
+<div class="card"><h3 data-t="autoTitle"></h3><p id="autoP"></p></div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2 data-t="ovTitle"></h2>
+<p class="mute" data-t="ovSub"></p>
+<div class="scroll"><table><thead><tr><th data-t="thCom"></th><th class="n" data-t="thLast"></th><th class="n" data-t="thDay"></th><th class="n" data-t="thSlope"></th><th class="n" data-t="thS12"></th><th class="n" data-t="thD1w"></th><th data-t="thCurve"></th><th data-t="thRisk"></th></tr></thead><tbody id="ov"></tbody></table></div>
+</div></section>
+
+<section class="band" id="prijs"><div class="wrap">
+<h2 data-t="pTitle"></h2>
+<div class="ctl">
+<label><span data-t="lCom"></span><select id="pSel"></select></label>
+<label><span data-t="lFrom"></span><input type="date" id="pFrom"></label>
+<label><span data-t="lTo"></span><input type="date" id="pTo"></label>
+</div>
+<div class="ctl"><div class="seg" id="pRange"></div><div class="seg" id="pIv"></div></div>
+<div class="fig"><div id="pChart"></div></div>
+<div class="stats" id="pStats"></div>
+</div></section>
+
+<section class="band alt" id="curve"><div class="wrap">
+<h2 data-t="cTitle"></h2>
+<div class="ctl">
+<label><span data-t="lCom"></span><select id="cSel"></select></label>
+<label><span data-t="lBand"></span><input type="number" id="cBand" step="0.5" min="0" style="width:110px"></label>
+</div>
+<div class="grid2">
+<div><div id="cBadge"></div><div class="kv" id="cKv"></div><div class="note" id="cRead"></div><div class="fig sm"><div id="cCurve"></div></div></div>
+<div>
+<h3 style="margin:0 0 4px;font-size:18px" data-t="hTitle"></h3>
+<div class="ctl" style="margin:8px 0"><div class="seg" id="cMetric"></div><div class="seg" id="cIv"></div><div class="seg" id="cRange"></div></div>
+<div class="fig"><div id="cHist"></div></div>
+</div></div>
+<p class="small mute" style="margin-top:20px" data-t="method"></p>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+<script>
+{
+const T={
+en:{loading:'Loading data…',upd:'Updated {d} · source: {s} · this page refreshes every 5 minutes',assessTitle:'Curve assessment',autoTitle:'Automated assessment',analystTitle:'Analyst note · {d}',
+ovTitle:'Overview',ovSub:'Click a row to open its price and curve below. Risk is seen from a trader that is long physical and hedged with short futures.',
+thCom:'Commodity',thLast:'Last',thDay:'Day',thSlope:'Slope %/yr',thS12:'12m spread',thD1w:'Slope Δ 1 wk',thCurve:'Curve',thRisk:'Risk',
+energy:'Energy',agri:'Agri',pTitle:'Price history (front month)',lCom:'Commodity',lFrom:'From',lTo:'To',lBand:'Flat band ± %/yr',
+iv:{H:'Hour',D:'Day',W:'Week',M:'Month'},pLast:'Last',pChg:'Change in period',pLow:'Low',pHigh:'High',noData:'No data in this period',
+cTitle:'Futures curve',hTitle:'Curve measure over time',metric:{slope:'Slope',spread12:'12m spread'},noCurve:'No curve data yet',
+kMoment:'Time',kSlope:'Slope (annualised)',kM1:'M1→M2 spread',kD1w:'Slope Δ 1 week',kN:'Contracts in curve',kSeason:'Seasonality',kS12:'12m spread (seasonally neutral)',kS4:'Slope M1–M4',kZ:'z vs same month, past years',kMu:'Typical M1–M4 slope this month',kStale:'Stale quotes ignored',none:'none',
+shape:{contango:'Contango',flat:'Flat',backwardation:'Backwardation','n.a.':'n.a.'},risk:{low:'Low',elevated:'Elevated',high:'High'},noCurveB:'no curve',yr:'/yr',obs:'{n} yrs',
+method:'Slope: log-linear slope of price against months to expiry, × 1200 (%/yr), over the first contracts with a valid price; contracts in their delivery month and stale quotes are left out. 12m spread: front contract vs the same calendar month a year later, so seasonal patterns cancel out. z: M1–M4 slope vs the same calendar month in the previous 10 years (EIA history 1985–2024 for WTI and Henry Hub, plus this site’s own history as it grows). Source: Yahoo Finance via yfinance, indicative; not investment advice.',
+loadErr:'data.json not found. Run scripts/monitor.py first ({e})'},
+nl:{loading:'Data laden…',upd:'Bijgewerkt {d} · bron: {s} · deze pagina ververst elke 5 minuten',assessTitle:'Beoordeling van de curves',autoTitle:'Automatische beoordeling',analystTitle:'Analistennotitie · {d}',
+ovTitle:'Overzicht',ovSub:'Klik op een rij om de prijs en de curve hieronder te openen. Het risico is bekeken vanuit een trader die long fysiek zit en afdekt met short futures.',
+thCom:'Commodity',thLast:'Laatste',thDay:'Dag',thSlope:'Slope %/jaar',thS12:'12m-spread',thD1w:'Slope Δ 1 week',thCurve:'Curve',thRisk:'Risico',
+energy:'Energie',agri:'Agri',pTitle:'Prijsverloop (front-month)',lCom:'Commodity',lFrom:'Van',lTo:'Tot',lBand:'Vlakke band ± %/jaar',
+iv:{H:'Uur',D:'Dag',W:'Week',M:'Maand'},pLast:'Laatste',pChg:'Verandering in periode',pLow:'Laagste',pHigh:'Hoogste',noData:'Geen data in deze periode',
+cTitle:'Futures-curve',hTitle:'Curvemaatstaf door de tijd',metric:{slope:'Slope',spread12:'12m-spread'},noCurve:'Nog geen curvedata',
+kMoment:'Moment',kSlope:'Slope (geannualiseerd)',kM1:'M1→M2-spread',kD1w:'Slope Δ 1 week',kN:'Contracten in curve',kSeason:'Seizoen',kS12:'12m-spread (seizoensneutraal)',kS4:'Slope M1–M4',kZ:'z t.o.v. zelfde maand eerdere jaren',kMu:'Gebruikelijke M1–M4-slope deze maand',kStale:'Verouderde koersen genegeerd',none:'geen',
+shape:{contango:'Contango',flat:'Vlak',backwardation:'Backwardation','n.a.':'n.b.'},risk:{low:'Laag',elevated:'Verhoogd',high:'Hoog'},noCurveB:'geen curve',yr:'/jaar',obs:'{n} jr',
+method:'Slope: helling van ln(prijs) tegen de looptijd in maanden, × 1200 (%/jaar), over de eerste contracten met een geldige prijs; contracten in hun leveringsmaand en verouderde koersen tellen niet mee. 12m-spread: front-contract tegen dezelfde kalendermaand een jaar later, zodat seizoenspatronen wegvallen. z: M1–M4-slope tegen dezelfde kalendermaand in de 10 jaar ervoor (EIA-historie 1985–2024 voor WTI en Henry Hub, plus de eigen historie van deze site). Bron: Yahoo Finance via yfinance, indicatief; geen beleggingsadvies.',
+loadErr:'data.json niet gevonden. Draai eerst scripts/monitor.py ({e})'}};
+let L='en';try{L=localStorage.getItem('ccm-lang')||'en'}catch(e){}
+const t=(k,v)=>{let s=k.split('.').reduce((o,x)=>o&&o[x],T[L]);if(typeof s!=='string')return s;for(const x in v||{})s=s.replace('{'+x+'}',v[x]);return s};
+const $=id=>document.getElementById(id),DAY=864e5,charts={};
+const loc=()=>L==='nl'?'nl-NL':'en-GB';
+const nf=(x,d=2)=>x==null||!isFinite(x)?'–':x.toLocaleString(loc(),{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(x,d=1)=>x==null||!isFinite(x)?'–':(x>0?'+':'')+nf(x,d)+'%';
+const pp=x=>x==null||!isFinite(x)?'–':(x>0?'+':'')+nf(x,1)+' pp';
+const pt=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10)||1,+s.slice(11,13)||0);
+const ds=(x,h)=>new Date(x).toLocaleString(loc(),Object.assign({day:'numeric',month:'short',year:'numeric',timeZone:'UTC'},h?{hour:'2-digit',minute:'2-digit'}:{}));
+const iso=x=>new Date(x).toISOString().slice(0,10);
+const probe=document.createElement('i');probe.style.display='none';document.body.append(probe);
+const css=n=>{probe.style.color='var('+n+')';return getComputedStyle(probe).color};
+const al=(c,a)=>{const m=c.match(/[\d.]+/g)||[0,0,0];return'rgba('+m[0]+','+m[1]+','+m[2]+','+a+')'};
+let D=null,SN=null,CM=null,AN=null;
+const nm=r=>D.meta[r].name[L]||D.meta[r].name.en;
+function chart(id){if(!charts[id]){charts[id]=echarts.init($(id));new ResizeObserver(()=>charts[id].resize()).observe($(id))}return charts[id]}
+function base(){const ink=css('--ink'),mute=css('--mute'),line=css('--line');return{textStyle:{fontFamily:'Archivo, system-ui',color:ink},grid:{left:56,right:18,top:24,bottom:36},
+ tooltip:{trigger:'axis',confine:true,backgroundColor:css('--bg'),borderColor:line,textStyle:{color:ink}},
+ xAxis:{axisLine:{lineStyle:{color:line}},axisLabel:{color:mute,hideOverlap:true},splitLine:{show:false}},yAxis:{scale:true,axisLabel:{color:mute},splitLine:{lineStyle:{color:line}}}}}
+const pts=s=>s?s.d.map((d,i)=>[pt(d),s.v[i]]):[];
+function shp(s,b){return s==null||!isFinite(s)?'n.a.':s>b?'contango':s<-b?'backwardation':'flat'}
+const SC={contango:'b-con',flat:'b-flat',backwardation:'b-bwd','n.a.':'b-na'};
+function badge(cls,txt){const b=document.createElement('span');b.className='badge '+cls;b.textContent=txt;return b}
+function segs(el,items,cur,on,dis){el.innerHTML='';for(const [v,l] of items){const b=document.createElement('button');b.type='button';b.textContent=l;b.setAttribute('aria-pressed',v===cur);if(dis&&dis(v))b.disabled=true;b.onclick=()=>on(v);el.append(b)}}
+function kv(el,rows){el.innerHTML='';for(const r of rows){if(r.length===1){const s=document.createElement('span');s.className='sec';s.textContent=r[0];el.append(s);continue}const a=document.createElement('span'),b=document.createElement('b');a.textContent=r[0];b.textContent=r[1];el.append(a,b)}}
+const band=()=>Math.max(0,+$('cBand').value||0);
+function lastPrice(r){const h=pts(D.hourly[r]),d=pts(D.daily[r]);if(!h.length&&!d.length)return null;const L2=h.length&&(!d.length||h[h.length-1][0]>=d[d.length-1][0])?h[h.length-1]:d[d.length-1];
+ let prev=null;for(let i=d.length-1;i>=0;i--)if(iso(d[i][0])<iso(L2[0])){prev=d[i];break}return{t:L2[0],v:L2[1],chg:prev?(L2[1]/prev[1]-1)*100:NaN,h:h.length&&L2===h[h.length-1]}}
+const S=r=>SN&&SN.commodities[r]||{};
+
+function i18n(){document.documentElement.lang=L;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+ document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L))}
+function header(){$('upd').textContent=t('upd',{d:D.generated.replace('T',' '),s:D.source});
+ $('tiles').innerHTML='';for(const r of ['CL','BZ','NG','TTF'].filter(r=>D.meta[r])){const p=lastPrice(r);if(!p)continue;const el=document.createElement('div');el.className='tile';
+ const b=document.createElement('b'),s=document.createElement('span');b.textContent=nf(p.v)+' '+D.meta[r].unit.split('/')[0];s.textContent=nm(r)+' · '+t('thDay').toLowerCase()+' '+pct(p.chg)+' · '+ds(p.t,p.h);el.append(b,s);$('tiles').append(el)}}
+function notes(){$('autoP').textContent=CM?CM.summary[L]:'–';
+ if(AN&&AN[L]){$('analyst').hidden=false;$('anH').textContent=t('analystTitle',{d:AN.date||''});$('anP').textContent=AN[L]}else $('analyst').hidden=true}
+function riskOf(r){return CM&&CM.items[r]?CM.items[r].level:null}
+function overview(){const tb=$('ov');tb.innerHTML='';const b=band();
+ for(const g of ['energy','agri']){const gr=document.createElement('tr');gr.className='grp';const gt=document.createElement('td');gt.colSpan=8;gt.textContent=t(g);gr.append(gt);tb.append(gr);
+ for(const [r,m] of Object.entries(D.meta).filter(([,m])=>m.group===g)){const p=lastPrice(r),s=S(r),tr=document.createElement('tr');
+  const d1w=s.slope!=null&&s.slope_1w_ago!=null?s.slope-s.slope_1w_ago:null;
+  const cells=[nm(r),p?nf(p.v)+' '+m.unit:'–',p?pct(p.chg):'–',m.curve?pct(s.slope):'–',m.curve?pct(s.spread12):'–',m.curve?pp(d1w):'–'];
+  cells.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i)td.className='n';tr.append(td)});
+  const sh=m.curve?shp(s.slope,b):null;let td=document.createElement('td');td.append(m.curve?badge(SC[sh],t('shape.'+sh)):badge('b-na',t('noCurveB')));tr.append(td);
+  const rk=riskOf(r);td=document.createElement('td');if(rk)td.append(badge('r-'+rk,t('risk.'+rk)));tr.append(td);
+  tr.onclick=()=>{P.r=r;$('pSel').value=r;setRange(P.range);if(m.curve){C.r=r;$('cSel').value=r;drawC()}$('prijs').scrollIntoView({behavior:'smooth'})};tb.append(tr)}}}
+
+const RANGES=[['1D',1],['1W',7],['1M',31],['6M',183],['1Y',365],['2Y',730],['5Y',1826],['10Y',3652],['Max',0]];
+const P={r:'CL',range:'1M',iv:'D',from:null,to:null};
+function pData(){const h=pts(D.hourly[P.r]),d=pts(D.daily[P.r]);return{h,d,last:Math.max(h.length?h[h.length-1][0]:0,d.length?d[d.length-1][0]:0)}}
+function setRange(v){P.range=v;const x=pData(),r=RANGES.find(q=>q[0]===v)[1];P.to=x.last;P.from=r?x.last-r*DAY:(x.d[0]||x.h[0]||[x.last])[0];
+ P.iv=r&&r<=7?'H':r&&r<=183?'D':r&&r<=730?'W':'M';drawP()}
+function resample(p,iv){if(iv==='D'||iv==='H')return p;const key=iv==='W'?x=>Math.floor((x/DAY+3)/7):x=>{const d=new Date(x);return d.getUTCFullYear()*12+d.getUTCMonth()};
+ const o=[];for(const x of p){const k=key(x[0]);if(o.length&&o[o.length-1].k===k)o[o.length-1].x=x;else o.push({k,x})}return o.map(z=>z.x)}
+function drawP(){const m=D.meta[P.r],x=pData();if(P.from==null){setRange(P.range);return}
+ const hasH=x.h.length&&x.h[0][0]<=P.to;if(P.iv==='H'&&!hasH)P.iv='D';
+ segs($('pRange'),RANGES.map(q=>[q[0],q[0]]),P.range,setRange);segs($('pIv'),['H','D','W','M'].map(k=>[k,t('iv.'+k)]),P.iv,v=>{P.iv=v;drawP()},v=>v==='H'&&!hasH);
+ $('pFrom').value=iso(P.from);$('pTo').value=iso(P.to);
+ const src=P.iv==='H'?x.h:x.d;const p=resample(src.filter(q=>q[0]>=P.from&&q[0]<=P.to+DAY),P.iv);
+ const o=base();o.xAxis.type='time';o.yAxis.name=m.unit;o.yAxis.nameTextStyle={color:css('--mute')};o.tooltip.valueFormatter=v=>nf(v)+' '+m.unit;
+ o.series=[{type:'line',name:nm(P.r),data:p,showSymbol:p.length<40,symbolSize:5,lineStyle:{width:2,color:css('--petrol')},itemStyle:{color:css('--petrol')},
+  areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:al(css('--petrol'),.2)},{offset:1,color:al(css('--petrol'),0)}]}}}];
+ chart('pChart').setOption(o,true);const v=p.map(q=>q[1]),st=$('pStats');st.innerHTML='';
+ const add=(l,val)=>{const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');b.textContent=val;s.textContent=l;d.append(b,s);st.append(d)};
+ if(v.length){add(t('pLast')+' ('+ds(p[p.length-1][0],P.iv==='H')+')',nf(v[v.length-1])+' '+m.unit);add(t('pChg'),pct((v[v.length-1]/v[0]-1)*100));add(t('pLow'),nf(Math.min(...v)));add(t('pHigh'),nf(Math.max(...v)))}else add(t('noData'),'–')}
+
+const C={r:'CL',iv:'daily',range:'1Y',metric:'slope'};
+function drawC(){const m=D.meta[C.r],s=S(C.r),b=band();$('cBadge').innerHTML='';
+ if(s.slope==null){kv($('cKv'),[[t('kMoment'),t('noCurve')]]);$('cRead').textContent='';chart('cCurve').clear();chart('cHist').clear();return}
+ const sh=shp(s.slope,b);$('cBadge').append(badge(SC[sh],t('shape.'+sh)));const rk=riskOf(C.r);if(rk){$('cBadge').append(' ',badge('r-'+rk,t('thRisk')+': '+t('risk.'+rk)))}
+ const d1w=s.slope_1w_ago!=null?s.slope-s.slope_1w_ago:null;
+ kv($('cKv'),[[t('kMoment'),ds(pt(s.curve_time),s.curve_time.length>10)],[t('kSlope'),pct(s.slope)+' '+t('yr')],[t('kM1'),pct(s.m1m2,2)],[t('kD1w'),pp(d1w)],[t('kN'),String((s.curve||[]).length)],
+  [t('kSeason')],[t('kS12'),pct(s.spread12)+' · '+t('shape.'+shp(s.spread12,b))],[t('kS4'),pct(s.slope4)],[t('kZ'),s.z_season!=null?nf(s.z_season,2)+' ('+t('obs',{n:s.season_obs})+')':'–'],
+  [t('kMu'),s.season_mean_slope4!=null?pct(s.season_mean_slope4):'–'],[t('kStale'),(s.stale_contracts||[]).join(', ')||t('none')]]);
+ $('cRead').textContent=CM&&CM.items[C.r]?CM.items[C.r][L]:'';
+ const col=css(sh==='contango'?'--con':sh==='backwardation'?'--bwd':'--flat');
+ const o=base();o.xAxis.type='category';o.xAxis.data=s.curve.map(q=>q[0]);o.yAxis.name=m.unit;o.yAxis.nameTextStyle={color:css('--mute')};o.tooltip.valueFormatter=v=>nf(v)+' '+m.unit;
+ o.series=[{type:'line',data:s.curve.map(q=>q[1]),symbolSize:9,lineStyle:{width:3,color:col},itemStyle:{color:col}}];chart('cCurve').setOption(o,true);
+ const hasH=D.curves.hourly[C.r]&&D.curves.hourly[C.r].d.length;if(C.iv==='hourly'&&!hasH)C.iv='daily';
+ segs($('cMetric'),[['slope',t('metric.slope')],['spread12',t('metric.spread12')]],C.metric,v=>{C.metric=v;drawC()});
+ segs($('cIv'),[['hourly',t('iv.H')],['daily',t('iv.D')]],C.iv,v=>{C.iv=v;C.range=v==='hourly'?'1W':'1Y';drawC()},v=>v==='hourly'&&!hasH);
+ const rs=C.iv==='hourly'?RANGES.slice(0,3):RANGES.slice(2);if(!rs.find(q=>q[0]===C.range))C.range=rs[rs.length>3?2:1][0];
+ segs($('cRange'),rs.map(q=>[q[0],q[0]]),C.range,v=>{C.range=v;drawC()});
+ const ser=D.curves[C.iv][C.r],tt=ser.d.map(pt),last=tt[tt.length-1],r=(RANGES.find(q=>q[0]===C.range)||[0,0])[1];
+ const data=tt.map((x,i)=>[x,ser[C.metric][i]]).filter(q=>q[1]!=null&&(!r||q[0]>=last-r*DAY));
+ const h=base();h.xAxis.type='time';h.yAxis.name=C.metric==='slope'?'%'+t('yr'):'%';h.yAxis.nameTextStyle={color:css('--mute')};h.tooltip.valueFormatter=v=>pct(v);
+ const vals=data.map(q=>q[1]);if(vals.length){h.yAxis.min=Math.floor(Math.min(...vals,-b-2));h.yAxis.max=Math.ceil(Math.max(...vals,b+2));h.yAxis.scale=false}
+ h.series=[{type:'line',name:t('metric.'+C.metric),data,showSymbol:data.length<40,lineStyle:{width:2,color:css('--ink')},itemStyle:{color:css('--ink')},
+  markArea:{silent:true,data:[[{yAxis:b,itemStyle:{color:al(css('--con'),.12)}},{yAxis:1e4}],[{yAxis:-1e4,itemStyle:{color:al(css('--bwd'),.12)}},{yAxis:-b}]]}}];
+ chart('cHist').setOption(h,true)}
+
+function selects(){const ps=$('pSel'),cs=$('cSel'),pv=ps.value||P.r,cv=cs.value||C.r;ps.innerHTML=cs.innerHTML='';
+ for(const g of ['energy','agri']){const a=document.createElement('optgroup'),b=document.createElement('optgroup');a.label=b.label=t(g);
+  for(const [r,m] of Object.entries(D.meta).filter(([,m])=>m.group===g)){a.append(new Option(nm(r),r));if(m.curve)b.append(new Option(nm(r),r))}ps.append(a);cs.append(b)}
+ ps.value=pv;cs.value=cv}
+function bind(){$('pSel').onchange=()=>{P.r=$('pSel').value;setRange(P.range)};$('cSel').onchange=()=>{C.r=$('cSel').value;drawC()};
+ const cust=()=>{const f=Date.parse($('pFrom').value),tt=Date.parse($('pTo').value);if(f<tt){P.from=f;P.to=tt;P.range='';drawP()}};$('pFrom').onchange=cust;$('pTo').onchange=cust;
+ $('cBand').value=D.band;$('cBand').oninput=()=>{overview();drawC()};
+ document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem('ccm-lang',L)}catch(e){}render(true)})}
+function render(relabel){i18n();if(!D)return;if(relabel)selects();header();notes();overview();drawP();drawC()}
+const get=f=>fetch(f+'?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
+let first=true;
+function load(){Promise.all([get('data.json'),get('snapshot.json'),get('commentary.json'),get('analyst_note.json')]).then(([d,s,c,a])=>{
+ if(!d){i18n();$('upd').textContent=t('loadErr',{e:'404'});return}D=d;SN=s;CM=c;AN=a;
+ if(first){selects();bind();first=false}render()})}
+i18n();load();setInterval(load,5*60*1000);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>D&&render());
+}
+</script>
+</body>
+</html>

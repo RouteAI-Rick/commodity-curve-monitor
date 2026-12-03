@@ -1,0 +1,10 @@
+# generated
+data/monitor.db
+site/data.json
+site/snapshot.json
+site/commentary.json
+*.tmp
+__pycache__/
+.netlify/
+output/
+.DS_Store

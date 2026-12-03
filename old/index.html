@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commodity Curve Monitor</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1518);--ink:light-dark(#10232a,#e6eef0);--mute:light-dark(#5b6b70,#94a5aa);
+--line:light-dark(#dde4e6,#26343a);--panel:light-dark(#f3f6f6,#152024);--petrol:light-dark(#0f3b47,#7fc4d4);
+--ochre:light-dark(#c98f0a,#e8b23a);--con:light-dark(#1f5fbf,#6ea8ff);--bwd:light-dark(#c2361f,#ff7a63);--flat:light-dark(#8a7a2e,#d6c26a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 8px;font-weight:800}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.1;margin:0 0 6px;font-weight:800}
+p{margin:0 0 12px;max-width:70ch}.mute{color:var(--mute)}.small{font-size:13px}
+.top{background:var(--petrol);color:light-dark(#fff,#0e1518)}.top .mute{color:light-dark(#bcd3d8,#1d3a42)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:20px}
+.tile{background:light-dark(rgba(255,255,255,.08),rgba(0,0,0,.08));border-radius:10px;padding:14px 16px}
+.tile b{display:block;font-size:clamp(26px,3vw,34px);font-weight:800;white-space:nowrap}.tile span{font-size:13px;display:block;margin-top:4px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:14px 0}
+label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+select,input,button{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 10px}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:44px;background:none;cursor:pointer;padding:8px 11px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.seg button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--ochre);outline-offset:1px}
+.fig{position:relative;min-height:380px}.fig>div{position:absolute;inset:0}.fig.sm{min-height:300px}
+.alt{background:var(--panel)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:28px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-weight:700;font-size:14px;color:#fff;white-space:nowrap}
+.b-con{background:var(--con)}.b-bwd{background:var(--bwd)}.b-flat{background:var(--flat);color:#111}.b-na{background:var(--line);color:var(--mute)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;margin:14px 0;font-size:15px}.kv b{text-align:right;white-space:nowrap}
+.note{border-left:3px solid var(--ochre);padding:4px 0 4px 12px;margin:12px 0;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:14px}
+.stats div{background:var(--bg);padding:10px 14px}.stats b{display:block;font-size:20px;white-space:nowrap}.stats span{font-size:13px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:600}td.n,th.n{text-align:right;white-space:nowrap}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--panel)}.scroll{overflow-x:auto}
+.grp td{background:var(--panel);font-weight:700;cursor:default;font-size:13px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>Commodity Curve Monitor</h1>
+<p class="mute" id="upd">Data laden…</p>
+<div class="tiles" id="tiles"></div>
+</div></header>
+
+<section class="band"><div class="wrap">
+<h2>Overzicht</h2>
+<p class="mute">Klik op een rij om de prijs en de curve hieronder te openen. De slope komt uit de meest recente curve.</p>
+<div class="scroll"><table><thead><tr><th>Commodity</th><th class="n">Laatste</th><th class="n">Dag</th><th class="n">Slope %/jaar</th><th class="n">M1→M2</th><th class="n">Slope Δ 1 week</th><th>Curve</th></tr></thead><tbody id="ov"></tbody></table></div>
+</div></section>
+
+<section class="band alt" id="prijs"><div class="wrap">
+<h2>Prijsverloop (front-month)</h2>
+<div class="ctl">
+<label>Commodity<select id="pSel"></select></label>
+<label>Van<input type="date" id="pFrom"></label>
+<label>Tot<input type="date" id="pTo"></label>
+</div>
+<div class="ctl"><div class="seg" id="pRange"></div><div class="seg" id="pIv"></div></div>
+<div class="fig"><div id="pChart"></div></div>
+<div class="stats" id="pStats"></div>
+</div></section>
+
+<section class="band" id="curve"><div class="wrap">
+<h2>Futures-curve</h2>
+<div class="ctl">
+<label>Commodity<select id="cSel"></select></label>
+<label>Vlakke band ± %/jaar<input type="number" id="cBand" step="0.5" min="0" style="width:110px"></label>
+</div>
+<div class="grid2">
+<div><div id="cBadge"></div><div class="kv" id="cKv"></div><div class="note" id="cRead"></div><div class="fig sm"><div id="cCurve"></div></div></div>
+<div>
+<h3 style="margin:0 0 4px;font-size:18px">Slope door de tijd</h3>
+<div class="ctl" style="margin:8px 0"><div class="seg" id="cIv"></div><div class="seg" id="cRange"></div></div>
+<div class="fig"><div id="cHist"></div></div>
+</div></div>
+<p class="small mute" style="margin-top:20px">Slope: helling van ln(prijs) tegen looptijd in maanden, × 1200 (%/jaar), over de eerste contracten met een geldige prijs. Bron: Yahoo Finance via yfinance, voor persoonlijk gebruik. Indicatief; geen beleggingsadvies.</p>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),DAY=864e5,charts={};
+const nf=(x,d=2)=>x==null||!isFinite(x)?'–':x.toLocaleString('nl-NL',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(x,d=1)=>x==null||!isFinite(x)?'–':(x>0?'+':'')+nf(x,d)+'%';
+const pt=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10)||1,+s.slice(11,13)||0);
+const ds=(t,h)=>new Date(t).toLocaleString('nl-NL',Object.assign({day:'numeric',month:'short',year:'numeric',timeZone:'UTC'},h?{hour:'2-digit',minute:'2-digit'}:{}));
+const iso=t=>new Date(t).toISOString().slice(0,10);
+const probe=document.createElement('i');probe.style.display='none';document.body.append(probe);
+const css=n=>{probe.style.color='var('+n+')';return getComputedStyle(probe).color};
+const al=(c,a)=>{const m=c.match(/[\d.]+/g)||[0,0,0];return'rgba('+m[0]+','+m[1]+','+m[2]+','+a+')'};
+let D=null;
+function chart(id){if(!charts[id]){charts[id]=echarts.init($(id));new ResizeObserver(()=>charts[id].resize()).observe($(id))}return charts[id]}
+function base(){const ink=css('--ink'),mute=css('--mute'),line=css('--line');return{textStyle:{fontFamily:'Archivo, system-ui',color:ink},grid:{left:56,right:18,top:24,bottom:36},
+ tooltip:{trigger:'axis',confine:true,backgroundColor:css('--bg'),borderColor:line,textStyle:{color:ink}},
+ xAxis:{axisLine:{lineStyle:{color:line}},axisLabel:{color:mute,hideOverlap:true},splitLine:{show:false}},yAxis:{scale:true,axisLabel:{color:mute},splitLine:{lineStyle:{color:line}}}}}
+const pts=s=>s?s.d.map((d,i)=>[pt(d),s.v[i]]):[];
+function cls(s,b){return!isFinite(s)?['n.b.','b-na']:s>b?['Contango','b-con']:s<-b?['Backwardation','b-bwd']:['Vlak','b-flat']}
+function badge(c){const b=document.createElement('span');b.className='badge '+c[1];b.textContent=c[0];return b}
+function segs(el,items,cur,on,dis){el.innerHTML='';for(const [v,l] of items){const b=document.createElement('button');b.type='button';b.textContent=l;b.setAttribute('aria-pressed',v===cur);if(dis&&dis(v))b.disabled=true;b.onclick=()=>on(v);el.append(b)}}
+function kv(el,rows){el.innerHTML='';for(const [l,v] of rows){const a=document.createElement('span'),b=document.createElement('b');a.textContent=l;b.textContent=v;el.append(a,b)}}
+const band=()=>Math.max(0,+$('cBand').value||0);
+function lastCurve(r){const h=D.curves.hourly[r],d=D.curves.daily[r];const src=h&&h.d.length?h:d;if(!src||!src.d.length)return null;
+ const i=src.d.length-1,t=pt(src.d[i]);let wk=null;const tw=t-7*DAY;for(let j=i;j>=0;j--)if(pt(src.d[j])<=tw){wk=src.slope[j];break}
+ if(wk==null&&d&&d.d.length){for(let j=d.d.length-1;j>=0;j--)if(pt(d.d[j])<=tw){wk=d.slope[j];break}}
+ return{ts:src.d[i],slope:src.slope[i],m1m2:src.m1m2[i],curve:src.curve[i].split(';').map(x=>{const[a,b]=x.split(':');return[a,+b]}),d1w:wk==null?NaN:src.slope[i]-wk,hourly:src===h}}
+function lastPrice(r){const h=pts(D.hourly[r]),d=pts(D.daily[r]);const L=h.length&&(!d.length||h[h.length-1][0]>=d[d.length-1][0])?h[h.length-1]:d[d.length-1];
+ let prev=null;for(let i=d.length-1;i>=0;i--)if(d[i][0]<L[0]-12*36e5&&iso(d[i][0])<iso(L[0])){prev=d[i];break}return L?{t:L[0],v:L[1],chg:prev?(L[1]/prev[1]-1)*100:NaN,h:h.length&&L===h[h.length-1]}:null}
+
+function header(){$('upd').textContent='Bijgewerkt: '+D.generated.replace('T',' ')+' · bron: '+D.source+' · deze pagina ververst elke 5 minuten';
+ $('tiles').innerHTML='';for(const r of ['CL','BZ','NG','TTF'].filter(r=>D.meta[r])){const p=lastPrice(r);if(!p)continue;const el=document.createElement('div');el.className='tile';
+ const b=document.createElement('b'),s=document.createElement('span');b.textContent=nf(p.v)+' '+D.meta[r].unit.split('/')[0];s.textContent=D.meta[r].name+' · dag '+pct(p.chg)+' · '+ds(p.t,p.h);el.append(b,s);$('tiles').append(el)}}
+function overview(){const tb=$('ov');tb.innerHTML='';
+ for(const g of ['Energie','Agri']){const gr=document.createElement('tr');gr.className='grp';const gt=document.createElement('td');gt.colSpan=7;gt.textContent=g;gr.append(gt);tb.append(gr);
+ for(const [r,m] of Object.entries(D.meta).filter(([,m])=>m.group===g)){const p=lastPrice(r),c=m.curve?lastCurve(r):null,tr=document.createElement('tr');
+  const cells=[m.name,p?nf(p.v)+' '+m.unit:'–',p?pct(p.chg):'–',c?pct(c.slope):'–',c?pct(c.m1m2,2):'–',c&&isFinite(c.d1w)?(c.d1w>0?'+':'')+nf(c.d1w,1)+' pp':'–'];
+  cells.forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i)td.className='n';tr.append(td)});
+  const td=document.createElement('td');td.append(badge(c?cls(c.slope,band()):['geen curve','b-na']));tr.append(td);
+  tr.onclick=()=>{P.r=r;$('pSel').value=r;drawP();if(m.curve){C.r=r;$('cSel').value=r;drawC()}$('prijs').scrollIntoView({behavior:'smooth'})};tb.append(tr)}}}
+
+const RANGES=[['1D',1],['1W',7],['1M',31],['6M',183],['1J',365],['2J',730],['5J',1826],['10J',3652],['Max',0]];
+const P={r:'CL',range:'1M',iv:'D',from:null,to:null};
+function pData(){const h=pts(D.hourly[P.r]),d=pts(D.daily[P.r]);return{h,d,last:Math.max(h.length?h[h.length-1][0]:0,d.length?d[d.length-1][0]:0)}}
+function setRange(v){P.range=v;const x=pData(),r=RANGES.find(q=>q[0]===v)[1];P.to=x.last;P.from=r?x.last-r*DAY:(x.d[0]||x.h[0]||[x.last])[0];
+ P.iv=r&&r<=7?'H':r&&r<=183?'D':r&&r<=730?'W':'M';drawP()}
+function resample(p,iv){if(iv==='D'||iv==='H')return p;const key=iv==='W'?t=>Math.floor((t/DAY+3)/7):t=>{const d=new Date(t);return d.getUTCFullYear()*12+d.getUTCMonth()};
+ const o=[];for(const x of p){const k=key(x[0]);if(o.length&&o[o.length-1].k===k)o[o.length-1].x=x;else o.push({k,x})}return o.map(z=>z.x)}
+function drawP(){const m=D.meta[P.r],x=pData();if(P.from==null){setRange(P.range);return}
+ const hasH=x.h.length&&x.h[0][0]<=P.to;if(P.iv==='H'&&!hasH)P.iv='D';
+ segs($('pRange'),RANGES.map(q=>[q[0],q[0]]),P.range,setRange);segs($('pIv'),[['H','Uur'],['D','Dag'],['W','Week'],['M','Maand']],P.iv,v=>{P.iv=v;drawP()},v=>v==='H'&&!hasH);
+ $('pFrom').value=iso(P.from);$('pTo').value=iso(P.to);
+ const src=P.iv==='H'?x.h:x.d;const p=resample(src.filter(q=>q[0]>=P.from&&q[0]<=P.to+DAY),P.iv);
+ const o=base();o.xAxis.type='time';o.yAxis.name=m.unit;o.yAxis.nameTextStyle={color:css('--mute')};o.tooltip.valueFormatter=v=>nf(v)+' '+m.unit;
+ o.series=[{type:'line',data:p,showSymbol:p.length<40,symbolSize:5,lineStyle:{width:2,color:css('--petrol')},itemStyle:{color:css('--petrol')},
+  areaStyle:{color:{type:'linear',x:0,y:0,x2:0,y2:1,colorStops:[{offset:0,color:al(css('--petrol'),.2)},{offset:1,color:al(css('--petrol'),0)}]}}}];
+ chart('pChart').setOption(o,true);const v=p.map(q=>q[1]),st=$('pStats');st.innerHTML='';
+ const add=(l,val)=>{const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');b.textContent=val;s.textContent=l;d.append(b,s);st.append(d)};
+ if(v.length){add('Laatste ('+ds(p[p.length-1][0],P.iv==='H')+')',nf(v[v.length-1])+' '+m.unit);add('Verandering in periode',pct((v[v.length-1]/v[0]-1)*100));add('Laagste',nf(Math.min(...v)));add('Hoogste',nf(Math.max(...v)))}else add('Geen data in deze periode','–')}
+
+const C={r:'CL',iv:'daily',range:'1J'};
+function drawC(){const m=D.meta[C.r],c=lastCurve(C.r),b=band();$('cBadge').innerHTML='';
+ if(!c){kv($('cKv'),[['Status','Nog geen curvedata']]);$('cRead').textContent='';chart('cCurve').clear();chart('cHist').clear();return}
+ const k=cls(c.slope,b);$('cBadge').append(badge(k));
+ kv($('cKv'),[['Moment',ds(pt(c.ts),c.hourly)],['Slope (geannualiseerd)',pct(c.slope)+' /jaar'],['M1→M2-spread',pct(c.m1m2,2)],['Slope Δ 1 week',isFinite(c.d1w)?(c.d1w>0?'+':'')+nf(c.d1w,1)+' pp':'–'],['Contracten in curve',String(c.curve.length)]]);
+ $('cRead').textContent=k[0]==='Backwardation'?'Backwardation: short hedges rollen kost geld en een stijgende front-maand leidt tot margin calls. Hoog liquiditeitsrisico voor traders die long fysiek en short futures zitten.'
+  :k[0]==='Vlak'?'Vlakke curve: er is nauwelijks carry meer en de buffer tegen een omslag is klein. Houd de front-spread en de margin-behoefte in de gaten.'
+  :(isFinite(c.d1w)&&c.d1w<-b?'Contango, maar snel afvlakkend: de buffer neemt af.':'Contango: rollen levert carry op en het risico op margin calls is relatief laag.');
+ const col=css(k[1]==='b-con'?'--con':k[1]==='b-bwd'?'--bwd':'--flat');
+ const o=base();o.xAxis.type='category';o.xAxis.data=c.curve.map(q=>q[0]);o.yAxis.name=m.unit;o.yAxis.nameTextStyle={color:css('--mute')};o.tooltip.valueFormatter=v=>nf(v)+' '+m.unit;
+ o.series=[{type:'line',data:c.curve.map(q=>q[1]),symbolSize:9,lineStyle:{width:3,color:col},itemStyle:{color:col}}];chart('cCurve').setOption(o,true);
+ const hasH=D.curves.hourly[C.r]&&D.curves.hourly[C.r].d.length;if(C.iv==='hourly'&&!hasH)C.iv='daily';
+ segs($('cIv'),[['hourly','Uur'],['daily','Dag']],C.iv,v=>{C.iv=v;C.range=v==='hourly'?'1W':'1J';drawC()},v=>v==='hourly'&&!hasH);
+ const rs=C.iv==='hourly'?RANGES.slice(0,3):RANGES.slice(2);segs($('cRange'),rs.map(q=>[q[0],q[0]]),C.range,v=>{C.range=v;drawC()});
+ const s=D.curves[C.iv][C.r],t=s.d.map(pt),last=t[t.length-1],r=(RANGES.find(q=>q[0]===C.range)||[0,0])[1];
+ const data=t.map((x,i)=>[x,s.slope[i]]).filter(q=>!r||q[0]>=last-r*DAY);
+ const h=base();h.xAxis.type='time';h.yAxis.name='%/jaar';h.yAxis.nameTextStyle={color:css('--mute')};h.tooltip.valueFormatter=v=>pct(v);
+ const vals=data.map(q=>q[1]);h.yAxis.min=Math.floor(Math.min(...vals,-b-2));h.yAxis.max=Math.ceil(Math.max(...vals,b+2));h.yAxis.scale=false;
+ h.series=[{type:'line',data,showSymbol:data.length<40,lineStyle:{width:2,color:css('--ink')},itemStyle:{color:css('--ink')},
+  markArea:{silent:true,data:[[{yAxis:b,itemStyle:{color:al(css('--con'),.12)}},{yAxis:1e4}],[{yAxis:-1e4,itemStyle:{color:al(css('--bwd'),.12)}},{yAxis:-b}]]}}];
+ chart('cHist').setOption(h,true)}
+
+function selects(){const ps=$('pSel'),cs=$('cSel');ps.innerHTML=cs.innerHTML='';
+ for(const g of ['Energie','Agri']){const a=document.createElement('optgroup'),b=document.createElement('optgroup');a.label=b.label=g;
+  for(const [r,m] of Object.entries(D.meta).filter(([,m])=>m.group===g)){const o=new Option(m.name,r);a.append(o);if(m.curve)b.append(new Option(m.name,r))}ps.append(a);cs.append(b)}
+ ps.value=P.r;cs.value=C.r;ps.onchange=()=>{P.r=ps.value;setRange(P.range)};cs.onchange=()=>{C.r=cs.value;drawC()};
+ const cust=()=>{const f=Date.parse($('pFrom').value),t=Date.parse($('pTo').value);if(f<t){P.from=f;P.to=t;P.range='';drawP()}};$('pFrom').onchange=cust;$('pTo').onchange=cust;
+ $('cBand').value=D.band;$('cBand').oninput=()=>{overview();drawC()}}
+function render(){header();overview();drawP();drawC()}
+let first=true;
+function load(){fetch('data.json?'+Date.now()).then(r=>r.json()).then(j=>{D=j;if(first){selects();first=false}render()}).catch(e=>{$('upd').textContent='data.json niet gevonden. Draai eerst monitor.py ('+e.message+')'})}
+load();setInterval(load,5*60*1000);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>D&&render());
+}
+</script>
+</body>
+</html>
