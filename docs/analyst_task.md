@@ -1,8 +1,10 @@
 # Daily analyst note (scheduled Claude task)
 
-Every weekday morning a scheduled Claude task reviews the latest curve data and writes a short
-qualification with its reasoning in English and Dutch. The site shows it as "Analyst note" above
-the automated assessment.
+Every weekday at 07:37 (Amsterdam) a scheduled Claude task in the cloud reviews the latest curve
+data from the live site (https://commodity-curve-tracker.netlify.app/snapshot.json and
+commentary.json), writes a short qualification with its reasoning in English and Dutch, and pushes
+it to this repository. The push starts the workflow, which deploys the note to Netlify.
+The site shows it as "Analyst note" above the automated assessment.
 
 Output: `site/analyst_note.json`
 
