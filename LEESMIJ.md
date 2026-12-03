@@ -15,15 +15,10 @@ Open daarna http://localhost:8000. Het script werkt elk uur bij (om :05). Met de
 
 1. Prijzen van front-month futures en losse contractmaanden ophalen. Dat zijn 14 commodities met een curve, plus TTF (alleen front-month).
 2. Opslaan in `data/monitor.db`.
-3. Per commodity berekenen: slope, 12-maandsspread (seizoensneutraal), M1→M2, seizoens-z-score en verouderde koersen.
-4. `analyze.py` schrijft per commodity een korte beoordeling met risiconiveau, in het Engels en Nederlands.
+3. Per commodity berekenen: front-contract en dagverandering op dat contract, slope, 12-maandsspread, carry (zonder de stap naar de nieuwe oogst of naar zomerbenzine), M1→M2, seizoens-z-score, margin-druk en verouderde koersen.
+4. `analyze.py` schrijft per commodity een korte beoordeling met carry-risico en margin-druk, in het Engels en Nederlands.
 5. Elke werkdag om 07:37 schrijft Claude een analistennotitie (`site/analyst_note.json`), zie `docs/analyst_task.md`.
 
-## Online via GitHub en Netlify
+## Online via GitHub Pages
 
-De stappen staan in `README.md`, onder "Run on GitHub + Netlify". Kort samengevat:
-1. Zet de map in een GitHub-repository.
-2. Maak een Netlify-site aan.
-3. Zet `NETLIFY_AUTH_TOKEN` en `NETLIFY_SITE_ID` als secrets in GitHub.
-
-De workflow haalt daarna elk uur nieuwe prijzen op en zet de site online.
+De site staat op https://routeai-rick.github.io/commodity-curve-monitor/. De workflow haalt elk uur nieuwe prijzen op en zet de site online via GitHub Pages (Settings → Pages → Source: GitHub Actions). Voor een publieke repository is dat gratis en zonder limiet op het aantal deploys. Netlify wordt niet meer gebruikt, omdat elke deploy daar credits kost.

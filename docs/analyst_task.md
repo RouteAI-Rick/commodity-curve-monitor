@@ -1,9 +1,15 @@
 # Daily analyst note (scheduled Claude task)
 
 Every weekday at 07:37 (Amsterdam) a scheduled Claude task in the cloud reviews the latest curve
-data from the live site (https://commodity-curve-tracker.netlify.app/snapshot.json and
+data from the live site (https://routeai-rick.github.io/commodity-curve-monitor/snapshot.json and
 commentary.json), writes a short qualification with its reasoning in English and Dutch, and pushes
-it to this repository. The push starts the workflow, which deploys the note to Netlify.
+it to this repository. The push starts the workflow, which deploys the note to GitHub Pages.
+
+Key snapshot fields per commodity: `front`, `price`, `day_change_pct` (on the front contract),
+`slope`, `slope4`, `spread12`, `m1m2`, `carry` with `carry_basis` / `carry_window`, `roll1`,
+`season_step`, `slope_1w_ago` / `slope_1m_ago` / `carry_1w_ago` / `carry_1m_ago` (same contracts
+as today), `chg_1d` / `chg_5d` / `chg_20d`, `vol_ann`, `margin_z5`, `z_season`, `stale_contracts`,
+`curve`. Commentary gives per commodity `level` (carry risk) and `margin` (margin pressure).
 The site shows it as "Analyst note" above the automated assessment.
 
 Output: `site/analyst_note.json`
@@ -41,8 +47,7 @@ Plain text without markdown still renders as a paragraph.
 > energy and agri futures curves from the credit-risk view of a bank lending to physical commodity
 > traders (long inventory, hedged with short futures).
 >
-> 1. Read `site/snapshot.json` and `site/commentary.json` in the project folder
->    (`/home/rick/Documents/Claude/Projects/Commodity tracker`). Note the `generated` time. If it is
+> 1. Read `snapshot.json` and `commentary.json` from the live site. Note the `generated` time. If it is
 >    more than 36 hours old, say so at the start of the note.
 > 2. Read the previous `site/analyst_note.json`, if there is one, to see what changed since then.
 > 3. Review every commodity with a curve: slope, slope4, spread12 (seasonally neutral), m1m2,
