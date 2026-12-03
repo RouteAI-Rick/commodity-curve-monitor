@@ -28,7 +28,11 @@ p{margin:0 0 8px;max-width:80ch}.mute{color:var(--mute)}.small{font-size:10.4px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px;margin-top:11.2px}
 .tile{background:rgba(255,255,255,.1);border-radius:8px;padding:8px 11.2px;border-top:2.4px solid var(--accent)}
 .tile b{display:block;font-size:clamp(16px,1.6vw,20.8px);font-weight:800;white-space:nowrap}.tile span{font-size:10.4px;display:block;margin-top:3.2px;color:rgba(255,255,255,.85)}
-.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,336px),1fr));gap:12.8px;align-items:start}
+.notes{display:grid;grid-template-columns:minmax(0,1fr);gap:12.8px;align-items:start}
+.cols{column-count:2;column-gap:32px}.cols p:first-child{column-span:all}.cols li,.cols p{break-inside:avoid}.cols p{break-after:avoid}.cols h4{break-after:avoid}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12.8px 32px;align-items:start}
+.howto{font-size:13px;color:var(--mute);margin-top:6px}.howto b{color:var(--ink)}
+@media(max-width:688px){.cols{column-count:1}.half{grid-template-columns:minmax(0,1fr)}}
 .card{border:1px solid var(--line);border-radius:9.6px;padding:11.2px 14.4px;background:var(--bg)}
 .card h3{margin:0 0 6.4px;font-size:13.6px;color:var(--brand);display:flex;align-items:center;gap:3.2px}.card h4{margin:9.6px 0 3.2px;font-size:10.4px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .card p{font-size:12px;margin:0 0 6.4px}.card ul{margin:0 0 6.4px;padding-left:14.4px}.card li{margin:0 0 4px;font-size:12px}.card li::marker{color:var(--accent)}
@@ -83,7 +87,7 @@ dialog .x{position:absolute;top:9.6px;right:9.6px;width:28.8px;height:28.8px;min
 <section class="band"><div class="wrap">
 <h2 data-t="assessTitle"></h2>
 <div class="notes">
-<div class="card analyst" id="analyst" hidden><h3><span id="anH"></span><span data-h="analyst"></span></h3><div id="anBody"></div><div id="anItems"></div></div>
+<div class="card analyst" id="analyst" hidden><h3><span id="anH"></span><span data-h="analyst"></span></h3><div class="cols"><div id="anBody"></div><div id="anItems"></div></div></div>
 <div class="card"><h3><span data-t="autoTitle"></span><span data-h="auto"></span></h3><div id="autoP"></div></div>
 </div>
 </div></section>
@@ -112,14 +116,15 @@ dialog .x{position:absolute;top:9.6px;right:9.6px;width:28.8px;height:28.8px;min
 <label><span data-t="lCom"></span><select id="cSel"></select></label>
 <div><label for="cBand"><span><span data-t="lBand"></span><span data-h="band"></span></span></label><input type="number" id="cBand" step="0.5" min="0" style="width:88px"></div>
 </div>
-<div class="grid2">
-<div><div id="cBadge"></div><div class="kv" id="cKv"></div><div class="note" id="cRead"></div>
-<h3 class="sub"><span data-t="curveNow"></span><span data-h="curveChart"></span></h3><div class="fig sm"><div id="cCurve"></div></div></div>
-<div>
-<h3 class="sub"><span data-t="hTitle"></span><span data-h="histChart"></span></h3>
-<div class="ctl" style="margin:8px 0"><div class="seg" id="cMetric"></div><div class="seg" id="cIv"></div><div class="seg" id="cRange"></div></div>
+<div id="cBadge"></div>
+<h3 class="sub" style="margin-top:12px"><span data-t="hTitle"></span><span data-h="histChart"></span></h3>
+<div class="ctl" style="margin:6px 0"><div class="seg" id="cMetric"></div><div class="seg" id="cIv"></div><div class="seg" id="cRange"></div></div>
 <div class="fig"><div id="cHist"></div></div>
-</div></div>
+<div class="half" style="margin-top:12px"><div class="kv" id="cKv"></div><div class="kv" id="cKv2"></div></div>
+<div class="half" style="margin-top:8px">
+<div><h3 class="sub"><span data-t="curveNow"></span><span data-h="curveChart"></span></h3><div class="fig sm"><div id="cCurve"></div></div><p class="howto" id="cNowTxt"></p></div>
+<div><div class="note" id="cRead"></div></div>
+</div>
 <p class="small mute" style="margin-top:20px" data-t="method"></p>
 </div></section>
 
@@ -134,22 +139,32 @@ ovTitle:'Overview',ovSub:'Click a row to open its price and curve below. Risk is
 thCom:'Commodity',thLast:'Last (front)',thDay:'Day',thSlope:'Slope %/yr',thS12:'12m spread',thCarry:'Carry %/yr',thD1w:'Carry Δ 1 wk',thCurve:'Curve',thRisk:'Carry risk',thMargin:'Margin',
 energy:'Energy',agri:'Agri',pTitle:'Price history (front month)',lCom:'Commodity',lFrom:'From',lTo:'To',lBand:'Flat band ± %/yr (curve shape)',
 iv:{H:'Hour',D:'Day',W:'Week',M:'Month'},pLast:'Last',pChg:'Change in period',pLow:'Low',pHigh:'High',noData:'No data in this period',
-cTitle:'Futures curve',curveNow:'Curve now',hTitle:'Curve measure over time',metric:{slope:'Slope',spread12:'12m spread',carry:'Carry'},noCurve:'No curve data yet',
+cTitle:'Futures curve',curveNow:'Curve now: what rolling the hedge looks like',lgPrice:'Futures prices',lgFlat:'Flat: roll costs nothing',lgBE:'Break-even: pays {h}%/yr cost of carry',hTitle:'Curve measure over time',metric:{slope:'Slope',spread12:'12m spread',carry:'Carry'},noCurve:'No curve data yet',
 kMoment:'Time',kFront:'Front contract',kCarry:'Carry for a hedged stock',kRoll1:'Next roll M1→M2 (annualised)',kStep:'Seasonal step (left out)',kCarryW:'Carry Δ 1 week (same contracts)',kMarg:'Margin on short hedges',kChg:'Front contract 1 d / 5 d / 20 d',kMz:'5-day move in σ (vol {v}%/yr)',kSlope:'Slope (annualised)',kM1:'M1→M2 spread',kD1w:'Slope Δ 1 week (same contracts)',kN:'Contracts in curve',kSeason:'Seasonality',kS12:'12m spread (seasonally neutral)',kS4:'Slope M1–M4',kZ:'z vs same month, past years',kMu:'Typical M1–M4 slope this month',kStale:'Stale quotes ignored',none:'none',
 shape:{contango:'Contango',flat:'Flat',backwardation:'Backwardation','n.a.':'n.a.'},risk:{low:'Low',elevated:'Elevated',high:'High'},noCurveB:'no curve',yr:'/yr',obs:'{n} yrs',
 aHigh:'High carry risk (backwardation)',aEl:'Elevated: carry below cost of carry',aLow:'Low: curve pays for storage',aSeas:'Headline slope distorted by season (carry measure used)',aMarg:'Margin pressure from rising prices',basis:{season:'slope {w}',spread12:'12m spread',slope4:'slope M1–M4'},step:{crop:'old/new crop',grade:'winter/summer grade'},modeAdj:'Roll-adjusted',modeRaw:'Unadjusted',aCurves:'{n} of {m} curves',
 method:'Prices: the front contract is the first contract still in the curve (energy until its last trading day, agri until the day before first notice); last price and day change are taken from that same contract. Slope: log-linear slope of price against months to expiry, × 1200 (%/yr). 12m spread: front contract vs the same calendar month a year later. Carry: the slope over the contracts a hedged stock actually rolls through (old crop for grains and cotton, same grade for RBOB), the 12m spread for Henry Hub and heating oil, otherwise slope M1–M4. Carry risk: high below −{b}%/yr, elevated below the {h}%/yr cost of carry (financing and storage), low above it. Margin: 5-day move of the roll-adjusted front contract in standard deviations of its daily volatility over the past year. z: M1–M4 slope vs the same calendar month in the previous 10 years (EIA history 1985–2024 for WTI and Henry Hub). Source: Yahoo Finance via yfinance, indicative; not investment advice.',
+nowTxt:'<b>How to read it:</b> each point is the price of one delivery month today. A hedged stock is rolled from left to right. {where} The {last} contract is <b>{tot}</b> vs the front ({ann}/yr).{step}',
+nowBelow:'The line runs <b>below the flat line</b>: every roll buys back the expiring contract higher than the next one is sold, so the curve costs money (backwardation).',
+nowMid:'The line runs <b>between the flat and the dashed break-even line</b>: rolling earns a little, but not enough to pay {h}%/yr financing and storage.',
+nowAbove:'The line runs <b>at or above the dashed break-even line</b>: the curve pays for storage and financing.',
+nowStep:' Open points ({from}→{to}, {pct}) are the {kind}: seasonal, not counted in the carry.',
 loadErr:'data.json not found. Run scripts/monitor.py first ({e})'},
 nl:{loading:'Data laden…',upd:'Bijgewerkt {d} · bron: {s} · deze pagina ververst elke 5 minuten',assessTitle:'Beoordeling van de curves',autoTitle:'Automatische beoordeling',analystTitle:'Analistennotitie · {d}',perCom:'Per commodity',light:'Licht',dark:'Donker',
 ovTitle:'Overzicht',ovSub:'Klik op een rij om de prijs en de curve hieronder te openen. Het risico is bekeken vanuit een trader die long fysiek zit en afdekt met short futures.',
 thCom:'Commodity',thLast:'Laatste (front)',thDay:'Dag',thSlope:'Slope %/jaar',thS12:'12m-spread',thCarry:'Carry %/jaar',thD1w:'Carry Δ 1 week',thCurve:'Curve',thRisk:'Carry-risico',thMargin:'Margin',
 energy:'Energie',agri:'Agri',pTitle:'Prijsverloop (front-month)',lCom:'Commodity',lFrom:'Van',lTo:'Tot',lBand:'Vlakke band ± %/jaar (curvevorm)',
 iv:{H:'Uur',D:'Dag',W:'Week',M:'Maand'},pLast:'Laatste',pChg:'Verandering in periode',pLow:'Laagste',pHigh:'Hoogste',noData:'Geen data in deze periode',
-cTitle:'Futures-curve',curveNow:'Curve nu',hTitle:'Curvemaatstaf door de tijd',metric:{slope:'Slope',spread12:'12m-spread',carry:'Carry'},noCurve:'Nog geen curvedata',
+cTitle:'Futures-curve',curveNow:'Curve nu: zo ziet het rollen van de hedge eruit',lgPrice:'Futuresprijzen',lgFlat:'Vlak: rollen kost niets',lgBE:'Break-even: betaalt {h}%/jaar kosten',hTitle:'Curvemaatstaf door de tijd',metric:{slope:'Slope',spread12:'12m-spread',carry:'Carry'},noCurve:'Nog geen curvedata',
 kMoment:'Moment',kFront:'Front-contract',kCarry:'Carry voor een afgedekte voorraad',kRoll1:'Eerstvolgende rol M1→M2 (op jaarbasis)',kStep:'Seizoensstap (telt niet mee)',kCarryW:'Carry Δ 1 week (zelfde contracten)',kMarg:'Margin op short hedges',kChg:'Front-contract 1 d / 5 d / 20 d',kMz:'Beweging 5 dagen in σ (vol {v}%/jaar)',kSlope:'Slope (geannualiseerd)',kM1:'M1→M2-spread',kD1w:'Slope Δ 1 week (zelfde contracten)',kN:'Contracten in curve',kSeason:'Seizoen',kS12:'12m-spread (seizoensneutraal)',kS4:'Slope M1–M4',kZ:'z t.o.v. zelfde maand eerdere jaren',kMu:'Gebruikelijke M1–M4-slope deze maand',kStale:'Verouderde koersen genegeerd',none:'geen',
 shape:{contango:'Contango',flat:'Vlak',backwardation:'Backwardation','n.a.':'n.b.'},risk:{low:'Laag',elevated:'Verhoogd',high:'Hoog'},noCurveB:'geen curve',yr:'/jaar',obs:'{n} jr',
 aHigh:'Hoog carry-risico (backwardation)',aEl:'Verhoogd: carry onder de kosten',aLow:'Laag: curve betaalt de opslag',aSeas:'Slope vertekend door seizoen (carry-maatstaf gebruikt)',aMarg:'Margin-druk door stijgende prijzen',basis:{season:'slope {w}',spread12:'12m-spread',slope4:'slope M1–M4'},step:{crop:'oude/nieuwe oogst',grade:'winter/zomerkwaliteit'},modeAdj:'Rolgecorrigeerd',modeRaw:'Ongecorrigeerd',aCurves:'{n} van {m} curves',
 method:'Prijzen: het front-contract is het eerste contract dat nog in de curve staat (energie tot de laatste handelsdag, agri tot de dag voor first notice); laatste prijs en dagverandering komen van datzelfde contract. Slope: helling van ln(prijs) tegen de looptijd in maanden, × 1200 (%/jaar). 12m-spread: front-contract tegen dezelfde kalendermaand een jaar later. Carry: de slope over de contracten waar een afgedekte voorraad echt doorheen rolt (oude oogst bij granen en katoen, zelfde kwaliteit bij RBOB), de 12m-spread voor Henry Hub en heating oil, anders slope M1–M4. Carry-risico: hoog onder −{b}%/jaar, verhoogd onder {h}%/jaar aan kosten (financiering en opslag), laag daarboven. Margin: beweging van het rolgecorrigeerde front-contract over 5 dagen, in standaardafwijkingen van de dagelijkse volatiliteit over het afgelopen jaar. z: M1–M4-slope tegen dezelfde kalendermaand in de 10 jaar ervoor (EIA-historie 1985–2024 voor WTI en Henry Hub). Bron: Yahoo Finance via yfinance, indicatief; geen beleggingsadvies.',
+nowTxt:'<b>Zo lees je het:</b> elk punt is de prijs van één leveringsmaand vandaag. Een afgedekte voorraad wordt van links naar rechts doorgerold. {where} Het contract {last} staat <b>{tot}</b> ten opzichte van de voorkant ({ann}/jaar).{step}',
+nowBelow:'De lijn loopt <b>onder de vlakke lijn</b>: bij elke rol wordt het aflopende contract duurder teruggekocht dan het volgende wordt verkocht, dus de curve kost geld (backwardation).',
+nowMid:'De lijn loopt <b>tussen de vlakke lijn en de gestippelde break-even</b>: rollen levert iets op, maar niet genoeg voor {h}%/jaar aan financiering en opslag.',
+nowAbove:'De lijn loopt <b>op of boven de gestippelde break-even</b>: de curve betaalt opslag en financiering.',
+nowStep:' Open punten ({from}→{to}, {pct}) zijn de {kind}: seizoen, telt niet mee in de carry.',
 loadErr:'data.json niet gevonden. Draai eerst scripts/monitor.py ({e})'}};
 
 // Explanations behind the "?" buttons. Text uses the same light markdown as the analyst note (- bullets, **bold**).
@@ -177,7 +192,8 @@ mu:['Typical slope this month','The average M1–M4 slope in the same calendar m
 stale:['Stale quotes','Contracts whose price has not changed for 3 sessions. They are probably not traded and would distort the curve, so they are left out of the calculations.'],
 ncon:['Contracts in curve','The number of contract months with a valid price used for the curve. With very few contracts the slope is less reliable.'],
 priceChart:['Price history','The price of the **front contract** over time.\n- **Roll-adjusted** (default where contract data exists): daily returns are taken within the same contract, so a roll does not show as a jump. The last value equals today\'s front price; earlier values are scaled back. Available for the period with contract data (about a year, growing).\n- **Unadjusted**: Yahoo\'s continuous front-month series since 2000, including negative prices (WTI −37.63 on 20 April 2020). Dashed lines mark the rolls where known; a jump at a roll is not a market move.'],
-curveChart:['Futures curve now','Each point is the latest price of one contract month, from the nearest to the furthest. **Filled points** are the contracts used for the carry; hollow points belong to the next crop or the other grade.\n- **Rising line**: contango.\n- **Falling line**: backwardation.\n\nSteps between specific months are often seasonal (winter gas, summer gasoline, old/new crop in grains and cotton).'],
+curveChart:['Curve now','A snapshot of today\'s prices for each delivery month, from the nearest (left) to the furthest (right). It shows in one look what the **short hedge on a stock will cost or earn when it is rolled**.\n- **Solid line**: futures prices. **Filled points** are the contracts that count for the carry; open points belong to the next crop or the other grade (seasonal, left out).\n- **Dotted flat line** at today\'s front price: if the curve ran along it, rolling would cost nothing.\n- **Dashed break-even line**: rising at the cost of carry ({h}%/yr for financing and storage). A curve on or above it pays for holding the stock.\n\nSo: **below the flat line** = backwardation, every roll costs money (high carry risk); **between the lines** = contango that does not cover the cost of carry (elevated); **on or above the dashed line** = the curve pays for storage (low).\n\nThe chart says nothing about the price level itself; price moves and margin calls are in the price history and the Margin column.'],
+
 histChart:['Curve measure over time','How the slope, the carry or the 12-month spread developed over time. When the front contract rolls off, the set of contracts changes, which can show as a step in the line.\n- **Green zone**: above +band, contango.\n- **Red zone**: below −band, backwardation.\n\nA line moving from green towards red shows carry disappearing.']},
 nl:{
 analyst:['Analistennotitie','Een korte dagelijkse beoordeling die Claude op werkdagochtenden schrijft. Claude bekijkt alle curves, scheidt **normale seizoensvormen** van **echte veranderingen in risico** en noemt **data-issues** (verouderde of herhaalde koersen, contractrollen) apart.\n\nHet is een aanvulling op de automatische beoordeling ernaast; geen handelsadvies.'],
@@ -202,7 +218,8 @@ mu:['Gebruikelijke slope deze maand','De gemiddelde M1–M4-slope in dezelfde ka
 stale:['Verouderde koersen','Contracten waarvan de prijs 3 sessies niet is veranderd. Ze worden waarschijnlijk niet verhandeld en zouden de curve vertekenen, dus ze tellen niet mee.'],
 ncon:['Contracten in curve','Het aantal contractmaanden met een geldige prijs dat voor de curve wordt gebruikt. Bij heel weinig contracten is de slope minder betrouwbaar.'],
 priceChart:['Prijsverloop','De prijs van het **front-contract** door de tijd.\n- **Rolgecorrigeerd** (standaard waar contractdata is): dagrendementen worden binnen hetzelfde contract berekend, dus een rol geeft geen sprong. De laatste waarde is de front-prijs van vandaag; eerdere waarden zijn teruggeschaald. Beschikbaar voor de periode met contractdata (ongeveer een jaar, groeiend).\n- **Ongecorrigeerd**: de doorlopende front-month-reeks van Yahoo sinds 2000, inclusief negatieve prijzen (WTI −37,63 op 20 april 2020). Stippellijnen markeren de rollen waar die bekend zijn; een sprong bij een rol is geen marktbeweging.'],
-curveChart:['Futures-curve nu','Elk punt is de laatste prijs van één contractmaand, van dichtbij naar ver weg. **Gevulde punten** zijn de contracten die voor de carry tellen; open punten horen bij de volgende oogst of de andere kwaliteit.\n- **Stijgende lijn**: contango.\n- **Dalende lijn**: backwardation.\n\nStappen tussen bepaalde maanden zijn vaak seizoensgebonden (wintergas, zomerbenzine, oude/nieuwe oogst bij granen en katoen).'],
+curveChart:['Curve nu','Een momentopname van de prijzen van vandaag per leveringsmaand, van dichtbij (links) naar ver weg (rechts). Hij laat in één blik zien wat de **short hedge op een voorraad kost of oplevert als hij wordt doorgerold**.\n- **Doorgetrokken lijn**: futuresprijzen. **Gevulde punten** zijn de contracten die voor de carry tellen; open punten horen bij de volgende oogst of de andere kwaliteit (seizoen, telt niet mee).\n- **Gestippelde vlakke lijn** op de front-prijs van vandaag: als de curve daarlangs liep, kostte rollen niets.\n- **Gestreepte break-even-lijn**: stijgt met de kosten van aanhouden ({h}%/jaar voor financiering en opslag). Een curve op of boven die lijn betaalt het aanhouden van de voorraad.\n\nDus: **onder de vlakke lijn** = backwardation, elke rol kost geld (hoog carry-risico); **tussen de lijnen** = contango die de kosten niet dekt (verhoogd); **op of boven de gestreepte lijn** = de curve betaalt de opslag (laag).\n\nDe grafiek zegt niets over het prijsniveau zelf; prijsbewegingen en margin calls staan in het prijsverloop en de kolom Margin.'],
+
 histChart:['Curvemaatstaf door de tijd','Hoe de slope, de carry of de 12-maandsspread zich door de tijd ontwikkelde. Als het front-contract afloopt verandert de set contracten, wat als een stap in de lijn kan verschijnen.\n- **Groene zone**: boven +band, contango.\n- **Rode zone**: onder −band, backwardation.\n\nEen lijn die van groen naar rood beweegt laat zien dat de carry verdwijnt.']}};
 
 let L='en';try{L=localStorage.getItem('ccm-lang')||'en'}catch(e){}
@@ -261,7 +278,7 @@ function lastPrice(r){const s=SN&&SN.commodities[r];if(s&&s.price_basis==='front
  let prev=null;for(let i=d.length-1;i>=0;i--)if(iso(d[i][0])<iso(L2[0])){prev=d[i];break}return{t:L2[0],v:L2[1],chg:prev?(L2[1]/prev[1]-1)*100:NaN,h:h.length&&L2===h[h.length-1]}}
 const S=r=>SN&&SN.commodities[r]||{};
 
-function i18n(){document.documentElement.lang=L;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+function i18n(){document.documentElement.lang=L;const fillHB=z=>typeof z==='string'?z.replace(/\{h\}/g,nf(hurdle(),0)).replace(/\{b\}/g,nf(band(),0)):z;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=fillHB(t(e.dataset.t)));
  document.querySelectorAll('[data-h]').forEach(e=>{e.querySelectorAll('.help').forEach(x=>x.remove());e.append(helpBtn(e.dataset.h))});
  document.querySelectorAll('#langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));themeBtns()}
 function header(){$('upd').textContent=t('upd',{d:D.generated.replace('T',' '),s:D.source});
@@ -323,7 +340,7 @@ function drawP(){const m=D.meta[P.r],x=pData();if(P.from==null){setRange(P.range
 
 const C={r:'CL',iv:'daily',range:'1Y',metric:'slope'};
 function drawC(){const m=D.meta[C.r],s=S(C.r),b=band();$('cBadge').innerHTML='';
- if(s.slope==null){kv($('cKv'),[[t('kMoment'),t('noCurve')]]);$('cRead').textContent='';chart('cCurve').clear();chart('cHist').clear();return}
+ if(s.slope==null){kv($('cKv'),[[t('kMoment'),t('noCurve')]]);kv($('cKv2'),[]);$('cNowTxt').textContent='';$('cRead').textContent='';chart('cCurve').clear();chart('cHist').clear();return}
  const sh=shp(s.slope,b);$('cBadge').append(badge(SC[sh],t('shape.'+sh)));const rk=riskOf(C.r);if(rk){$('cBadge').append(' ',badge('r-'+rk,t('thRisk')+': '+t('risk.'+rk)))}const mk=marginOf(C.r);if(mk){$('cBadge').append(' ',badge('r-'+mk,t('thMargin')+': '+t('risk.'+mk)))}
  const d1w=s.slope_1w_ago!=null?s.slope-s.slope_1w_ago:null;
  const cw=s.carry_window?cl(s.carry_window[0])+'–'+cl(s.carry_window[s.carry_window.length-1]):'';
@@ -332,15 +349,29 @@ function drawC(){const m=D.meta[C.r],s=S(C.r),b=band();$('cBadge').innerHTML='';
  kv($('cKv'),[[t('kMoment'),ds(pt(s.curve_time),s.curve_time.length>10)],[t('kFront'),s.front?cl(s.front)+' · '+nf(s.price)+' '+m.unit:'–','front'],
   [t('kCarry'),pct(s.carry)+' '+t('yr')+(cb?' · '+cb:''),'carry'],[t('kRoll1'),s.roll1!=null?pct(s.roll1)+' '+t('yr'):'–','roll1'],
   [t('kStep'),st?cl(st.from)+'→'+cl(st.to)+' '+pct(st.pct)+' · '+t('step.'+st.kind):t('none'),'step'],[t('kCarryW'),pp(dcw),'d1w'],
-  [t('kMarg')],[t('kChg'),[s.chg_1d,s.chg_5d,s.chg_20d].map(x=>pct(x)).join(' / '),'margin'],[t('kMz',{v:s.vol_ann!=null?nf(s.vol_ann,0):'–'}),s.margin_z5!=null?nf(s.margin_z5,2)+' σ':'–','margin'],
-  [t('thCurve')],[t('kSlope'),pct(s.slope)+' '+t('yr'),'slope'],[t('kM1'),pct(s.m1m2,2),'m1m2'],[t('kD1w'),pp(d1w),'d1w'],[t('kN'),String((s.curve||[]).length),'ncon'],
+  [t('kMarg')],[t('kChg'),[s.chg_1d,s.chg_5d,s.chg_20d].map(x=>pct(x)).join(' / '),'margin'],[t('kMz',{v:s.vol_ann!=null?nf(s.vol_ann,0):'–'}),s.margin_z5!=null?nf(s.margin_z5,2)+' σ':'–','margin']]);
+ kv($('cKv2'),[
+  [t('kSlope'),pct(s.slope)+' '+t('yr'),'slope'],[t('kM1'),pct(s.m1m2,2),'m1m2'],[t('kD1w'),pp(d1w),'d1w'],[t('kN'),String((s.curve||[]).length),'ncon'],
   [t('kSeason')],[t('kS12'),pct(s.spread12)+' · '+t('shape.'+shp(s.spread12,b)),'spread12'],[t('kS4'),pct(s.slope4),'slope4'],[t('kZ'),s.z_season!=null?nf(s.z_season,2)+' ('+t('obs',{n:s.season_obs})+')':'–','z'],
   [t('kMu'),s.season_mean_slope4!=null?pct(s.season_mean_slope4):'–','mu'],[t('kStale'),(s.stale_contracts||[]).join(', ')||t('none'),'stale']]);
  $('cRead').textContent=CM&&CM.items[C.r]?CM.items[C.r][L]:'';
  const col=css('--brand');
- const o=base();o.xAxis.type='category';o.xAxis.data=s.curve.map(q=>q[0]);o.yAxis.name=m.unit;o.yAxis.nameTextStyle={color:css('--mute')};o.tooltip.valueFormatter=v=>nf(v)+' '+m.unit;
+ const o=base();o.xAxis.type='category';o.xAxis.data=s.curve.map(q=>cl(q[0]));o.yAxis.name=m.unit;o.yAxis.nameTextStyle={color:css('--mute')};
  const inW=q=>!s.carry_window||s.carry_window.includes(q[0]);
- o.series=[{type:'line',data:s.curve.map(q=>({value:q[1],itemStyle:inW(q)?{color:col}:{color:css('--bg'),borderColor:col,borderWidth:2}})),symbol:'circle',symbolSize:9,lineStyle:{width:3,color:col},itemStyle:{color:col}}];chart('cCurve').setOption(o,true);
+ const mi=q=>(+q[0].slice(0,4))*12+(+q[0].slice(5,7)),f0=s.curve[0],hh=hurdle(),mute=css('--mute');
+ const be=s.curve.map(q=>f0[1]*Math.exp(hh/1200*(mi(q)-mi(f0))));
+ o.grid.top=40;o.legend={top:0,left:0,itemWidth:18,textStyle:{color:mute,fontSize:11},data:[t('lgPrice'),t('lgFlat'),t('lgBE',{h:nf(hh,0)})]};
+ o.tooltip.formatter=ps=>{const i=ps[0].dataIndex,q=s.curve[i];return esc(cl(q[0]))+': <b>'+nf(q[1])+' '+esc(m.unit)+'</b><br>'+esc(t('lgPrice'))+' vs front: '+pct((q[1]/f0[1]-1)*100,1)+'<br>'+esc(t('lgBE',{h:nf(hh,0)}))+': '+nf(be[i])};
+ const lo=Math.min(...s.curve.map(q=>q[1]),f0[1]),hi=Math.max(...s.curve.map(q=>q[1]),...be),pad=(hi-lo)*.12||hi*.02;o.yAxis.min=+(lo-pad).toPrecision(4);o.yAxis.max=+(hi+pad).toPrecision(4);o.yAxis.scale=false;
+ o.series=[{type:'line',name:t('lgPrice'),data:s.curve.map(q=>({value:q[1],itemStyle:inW(q)?{color:col}:{color:css('--bg'),borderColor:col,borderWidth:2}})),symbol:'circle',symbolSize:9,lineStyle:{width:3,color:col},itemStyle:{color:col},z:3},
+  {type:'line',name:t('lgFlat'),data:s.curve.map(()=>f0[1]),symbol:'none',lineStyle:{width:1.5,type:'dotted',color:mute},itemStyle:{color:mute}},
+  {type:'line',name:t('lgBE',{h:nf(hh,0)}),data:be,symbol:'none',lineStyle:{width:1.5,type:'dashed',color:css('--con')},itemStyle:{color:css('--con')}}];
+ chart('cCurve').setOption(o,true);
+ { // plain-language reading of the curve
+  const win=s.curve.filter(inW),last=win[win.length-1],mo=mi(last)-mi(f0),tot=(last[1]/f0[1]-1)*100,ann=mo>0?Math.log(last[1]/f0[1])*1200/mo:0;
+  const where=ann< -band()?t('nowBelow'):ann<hh?t('nowMid'):t('nowAbove');
+  const stp=s.season_step?t('nowStep').replace('{from}',cl(s.season_step.from)).replace('{to}',cl(s.season_step.to)).replace('{pct}',pct(s.season_step.pct)).replace('{kind}',t('step.'+s.season_step.kind)):'';
+  $('cNowTxt').innerHTML=t('nowTxt').replace('{where}',where.replace('{h}',nf(hh,0))).replace('{last}',esc(cl(last[0]))).replace('{tot}',pct(tot)).replace('{ann}',pct(ann)).replace('{step}',esc(stp))}
  const hasH=D.curves.hourly[C.r]&&D.curves.hourly[C.r].d.length;if(C.iv==='hourly'&&!hasH)C.iv='daily';
  segs($('cMetric'),[['slope',t('metric.slope')],['carry',t('metric.carry')],['spread12',t('metric.spread12')]],C.metric,v=>{C.metric=v;drawC()});
  segs($('cIv'),[['hourly',t('iv.H')],['daily',t('iv.D')]],C.iv,v=>{C.iv=v;C.range=v==='hourly'?'1W':'1Y';drawC()},v=>v==='hourly'&&!hasH);
