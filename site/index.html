@@ -29,10 +29,11 @@ p{margin:0 0 8px;max-width:80ch}.mute{color:var(--mute)}.small{font-size:10.4px}
 .tile{background:rgba(255,255,255,.1);border-radius:8px;padding:8px 11.2px;border-top:2.4px solid var(--accent)}
 .tile b{display:block;font-size:clamp(16px,1.6vw,20.8px);font-weight:800;white-space:nowrap}.tile span{font-size:10.4px;display:block;margin-top:3.2px;color:rgba(255,255,255,.85)}
 .notes{display:grid;grid-template-columns:minmax(0,1fr);gap:12.8px;align-items:start}
-.cols{column-count:2;column-gap:32px}.cols p:first-child{column-span:all}.cols li,.cols p{break-inside:avoid}.cols p{break-after:avoid}.cols h4{break-after:avoid}
+.card #autoP ul{list-style:none;padding-left:0}
+.anLead{font-size:14px;margin:0 0 4px}.anLead p{max-width:none;margin:0}.card .half h4:first-child{margin-top:4px}
 .half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12.8px 32px;align-items:start}
 .howto{font-size:13px;color:var(--mute);margin-top:6px}.howto b{color:var(--ink)}
-@media(max-width:688px){.cols{column-count:1}.half{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:688px){.half{grid-template-columns:minmax(0,1fr)}}
 .card{border:1px solid var(--line);border-radius:9.6px;padding:11.2px 14.4px;background:var(--bg)}
 .card h3{margin:0 0 6.4px;font-size:13.6px;color:var(--brand);display:flex;align-items:center;gap:3.2px}.card h4{margin:9.6px 0 3.2px;font-size:10.4px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .card p{font-size:12px;margin:0 0 6.4px}.card ul{margin:0 0 6.4px;padding-left:14.4px}.card li{margin:0 0 4px;font-size:12px}.card li::marker{color:var(--accent)}
@@ -87,7 +88,7 @@ dialog .x{position:absolute;top:9.6px;right:9.6px;width:28.8px;height:28.8px;min
 <section class="band"><div class="wrap">
 <h2 data-t="assessTitle"></h2>
 <div class="notes">
-<div class="card analyst" id="analyst" hidden><h3><span id="anH"></span><span data-h="analyst"></span></h3><div class="cols"><div id="anBody"></div><div id="anItems"></div></div></div>
+<div class="card analyst" id="analyst" hidden><h3><span id="anH"></span><span data-h="analyst"></span></h3><div class="anLead" id="anLead"></div><div class="half"><div id="anBody"></div><div><div id="anCav"></div><div id="anItems"></div></div></div></div>
 <div class="card"><h3><span data-t="autoTitle"></span><span data-h="auto"></span></h3><div id="autoP"></div></div>
 </div>
 </div></section>
@@ -134,7 +135,7 @@ dialog .x{position:absolute;top:9.6px;right:9.6px;width:28.8px;height:28.8px;min
 <script>
 {
 const T={
-en:{loading:'Loading data…',upd:'Updated {d} · source: {s} · this page refreshes every 5 minutes',assessTitle:'Curve assessment',autoTitle:'Automated assessment',analystTitle:'Analyst note · {d}',perCom:'Per commodity',light:'Light',dark:'Dark',
+en:{loading:'Loading data…',upd:'Updated {d} · source: {s} · this page refreshes every 5 minutes',assessTitle:'Curve assessment',autoTitle:'Automated assessment',analystTitle:'Analyst note · {d}',perCom:'Per commodity',mktSig:'Market signals',light:'Light',dark:'Dark',
 ovTitle:'Overview',ovSub:'Click a row to open its price and curve below. Risk is seen from a trader that is long physical and hedged with short futures.',
 thCom:'Commodity',thLast:'Last (front)',thDay:'Day',thSlope:'Slope %/yr',thS12:'12m spread',thCarry:'Carry %/yr',thD1w:'Carry Δ 1 wk',thCurve:'Curve',thRisk:'Carry risk',thMargin:'Margin',
 energy:'Energy',agri:'Agri',pTitle:'Price history (front month)',lCom:'Commodity',lFrom:'From',lTo:'To',lBand:'Flat band ± %/yr (curve shape)',
@@ -150,7 +151,7 @@ nowMid:'The line runs <b>between the flat and the dashed break-even line</b>: ro
 nowAbove:'The line runs <b>at or above the dashed break-even line</b>: the curve pays for storage and financing.',
 nowStep:' Open points ({from}→{to}, {pct}) are the {kind}: seasonal, not counted in the carry.',
 loadErr:'data.json not found. Run scripts/monitor.py first ({e})'},
-nl:{loading:'Data laden…',upd:'Bijgewerkt {d} · bron: {s} · deze pagina ververst elke 5 minuten',assessTitle:'Beoordeling van de curves',autoTitle:'Automatische beoordeling',analystTitle:'Analistennotitie · {d}',perCom:'Per commodity',light:'Licht',dark:'Donker',
+nl:{loading:'Data laden…',upd:'Bijgewerkt {d} · bron: {s} · deze pagina ververst elke 5 minuten',assessTitle:'Beoordeling van de curves',autoTitle:'Automatische beoordeling',analystTitle:'Analistennotitie · {d}',perCom:'Per commodity',mktSig:'Marktsignalen',light:'Licht',dark:'Donker',
 ovTitle:'Overzicht',ovSub:'Klik op een rij om de prijs en de curve hieronder te openen. Het risico is bekeken vanuit een trader die long fysiek zit en afdekt met short futures.',
 thCom:'Commodity',thLast:'Laatste (front)',thDay:'Dag',thSlope:'Slope %/jaar',thS12:'12m-spread',thCarry:'Carry %/jaar',thD1w:'Carry Δ 1 week',thCurve:'Curve',thRisk:'Carry-risico',thMargin:'Margin',
 energy:'Energie',agri:'Agri',pTitle:'Prijsverloop (front-month)',lCom:'Commodity',lFrom:'Van',lTo:'Tot',lBand:'Vlakke band ± %/jaar (curvevorm)',
@@ -295,10 +296,15 @@ function notes(){
   const se=it.filter(([,a])=>(a.flags||[]).includes('seasonal')).map(([r])=>nm(r));
   const mg=it.filter(([,a])=>a.margin==='high'||a.margin==='elevated').map(([r,a])=>nm(r)+' ('+t('risk.'+a.margin).toLowerCase()+')');
   if(mg.length){const li=document.createElement('li'),dot=document.createElement('span'),st=document.createElement('strong');dot.className='dot';dot.style.background='var(--bwd)';st.textContent=t('aMarg')+': ';li.append(dot,st,mg.join(', '));ul.append(li)}
-  if(se.length){const li=document.createElement('li'),st=document.createElement('strong');st.textContent=t('aSeas')+': ';li.append(st,se.join(', '));ul.append(li)}
+  if(se.length){const li=document.createElement('li'),dot=document.createElement('span'),st=document.createElement('strong');dot.className='dot';dot.style.background='var(--mute)';st.textContent=t('aSeas')+': ';li.append(dot,st,se.join(', '));ul.append(li)}
   ap.append(ul)}else ap.textContent=CM?CM.summary[L]:'–';
  // Analyst note: markdown body plus per-commodity remarks
- if(AN&&AN[L]){$('analyst').hidden=false;$('anH').textContent=t('analystTitle',{d:AN.date||''});$('anBody').innerHTML=md(AN[L]);
+ if(AN&&AN[L]){$('analyst').hidden=false;$('anH').textContent=t('analystTitle',{d:AN.date||''});// split the note: bold headline (full width) | market signals | data caveats
+  const lines=String(AN[L]).split('\n');let ci=lines.findIndex(l=>/^\*\*(Data caveats|Kanttekeningen)/i.test(l.trim()));if(ci<0)ci=lines.length;
+  const main=lines.slice(0,ci).join('\n').trim(),cav=lines.slice(ci).join('\n').trim();
+  const bl=main.search(/\n\s*\n/),lead=bl>0&&!/^[-•*]\s/.test(main.trim())?main.slice(0,bl):'',rest=lead?main.slice(bl).trim():main;
+  $('anLead').innerHTML=lead?md(lead):'';$('anBody').innerHTML='<h4>'+esc(t('mktSig'))+'</h4>'+md(rest);
+  if(cav){const cl0=cav.split('\n')[0].replace(/\*\*/g,'').replace(/[:：]\s*$/,'').replace(/\s*\([^)]*\)\s*$/,'').trim();$('anCav').innerHTML='<h4>'+esc(cl0)+'</h4>'+md(cav.split('\n').slice(1).join('\n'))}else $('anCav').innerHTML='';
   const its=Object.entries(AN.items||{}).filter(([,v])=>v&&v[L]);
   $('anItems').innerHTML=its.length?'<h4>'+esc(t('perCom'))+'</h4><ul>'+its.map(([r,v])=>'<li><strong>'+esc(nm(r))+':</strong> '+inl(v[L])+'</li>').join('')+'</ul>':''}
  else $('analyst').hidden=true}
