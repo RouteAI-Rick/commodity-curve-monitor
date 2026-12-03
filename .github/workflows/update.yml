@@ -6,10 +6,14 @@ on:
   workflow_dispatch:            # run manually from the Actions tab
   push:
     branches: [main]
-    paths: ["site/**", "scripts/**", "data/eia_curves.json"]
+    paths: ["site/**", "scripts/**", "data/eia_curves.json", ".github/workflows/update.yml"]
 
+# The site is hosted on GitHub Pages (free for public repositories, no deploy limit).
+# One-time setup: repository Settings -> Pages -> Source: "GitHub Actions".
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 concurrency:
   group: update-and-deploy
@@ -19,9 +23,10 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
     env:
-      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
       TZ: Europe/Amsterdam
     steps:
       - uses: actions/checkout@v4
@@ -51,14 +56,11 @@ jobs:
           path: data/monitor.db
           key: monitor-db-${{ github.run_id }}-${{ github.run_attempt }}
 
-      - name: Deploy to Netlify
-        if: env.NETLIFY_AUTH_TOKEN != '' && env.NETLIFY_SITE_ID != ''
-        run: npx -y netlify-cli deploy --prod --dir site --no-build --site "$NETLIFY_SITE_ID" --message "data update $(date -u +%Y-%m-%dT%H:%MZ)"
-
-      - name: Keep site data as artifact (when Netlify is not configured)
-        if: env.NETLIFY_AUTH_TOKEN == '' || env.NETLIFY_SITE_ID == ''
-        uses: actions/upload-artifact@v4
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
         with:
-          name: site
           path: site/
-          retention-days: 3
+
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4
