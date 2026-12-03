@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Commodity Curve Monitor</title>
-<script>document.documentElement.dataset.theme='dark';try{const m=localStorage.getItem('ccm-theme');if(m==='light'||m==='dark')document.documentElement.dataset.theme=m}catch(e){}</script>
+<script>document.documentElement.dataset.theme='light';try{const m=localStorage.getItem('ccm-theme');if(m==='light'||m==='dark')document.documentElement.dataset.theme=m}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
@@ -235,7 +235,7 @@ function helpBtn(k){const b=document.createElement('button');b.type='button';b.c
 function openHelp(k){const x=H[L][k];if(!x)return;const fill=z=>z.replace(/\{h\}/g,nf(hurdle(),0)).replace(/\{b\}/g,nf(band(),0));$('helpT').textContent=x[0];$('helpB').innerHTML=md(fill(x[1]));const d=$('help');if(d.showModal)d.showModal();else d.setAttribute('open','')}
 $('helpX').onclick=()=>$('help').close();$('help').addEventListener('click',e=>{if(e.target===$('help'))$('help').close()});
 
-// Theme: dark by default; the viewer's choice of light or dark is remembered.
+// Theme: light by default; the viewer's choice of light or dark is remembered.
 const dq=matchMedia('(prefers-color-scheme: dark)');
 const theme=()=>document.documentElement.dataset.theme||(dq.matches?'dark':'light');
 function themeBtns(){document.querySelectorAll('#theme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===theme()))}
