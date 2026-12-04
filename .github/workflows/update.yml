@@ -1,8 +1,12 @@
 name: Update prices and deploy
 
 on:
+  # GitHub runs scheduled workflows on a best-effort basis: a new schedule can take hours to start,
+  # and single runs are sometimes dropped when GitHub is busy. Two slots per hour keep the data at
+  # most about an hour old even when one is skipped (public repository: no minute limit).
   schedule:
     - cron: "7 * * * *"        # every hour at :07 (UTC)
+    - cron: "37 * * * *"       # backup slot at :37
   workflow_dispatch:            # run manually from the Actions tab
   push:
     branches: [main]
