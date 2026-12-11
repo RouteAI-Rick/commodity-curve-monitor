@@ -3,6 +3,8 @@ data/monitor.db
 site/data.json
 site/snapshot.json
 site/commentary.json
+site/forecast.json
+data/backtest.json
 *.tmp
 __pycache__/
 .netlify/

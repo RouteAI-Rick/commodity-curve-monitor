@@ -39,10 +39,33 @@ The second tab (`#profile`) lets a relationship manager describe a client archet
 
 - **Inputs**: commodity mix (weights scaled to 100%), average net position from −100% (sold forward, not yet bought) to +100% (holds stock), hedge ratio, trade-book size in EUR m, and geography. Four archetypes to start from. Profiles are stored in the browser (localStorage); Export/Import moves them as JSON.
 - **Curve for this client**: long stock with short hedges is scored as in the monitor. Short physical with long hedges: contango is the roll cost (elevated above the cost of carry, high above twice that) and backwardation signals a tight market for covering forward sales (elevated below −band, high below −cost of carry). Between −10% and +10% the book counts as flat. Margin pressure looks at the 5-day move against the hedges (up for short hedges, down for long hedges).
-- **Range of outcomes** (2 weeks = 10, 1 month = 21 trading days): GARCH(1,1) with variance targeting per commodity on ~5 years of daily front-contract returns (roll-adjusted where available; roll jumps in the older unadjusted series capped at 5 robust σ), then filtered historical simulation: 2,000 paths drawing whole days of standardised residuals, which keeps fat tails and cross-commodity correlation. No drift. Shown as cash variation margin on the hedges, P&L on the unhedged part, and the price of the mix. Carry range: AR(1) on the daily carry series. FX and physical basis are not modelled.
+- **Range of outcomes** (2 weeks = 10, 1 month = 21 trading days), price and curve simulated together on 2,000 paths. Models are fitted by `scripts/forecast.py` (see below) and written to `site/forecast.json`; the browser only simulates the client's mix. Shown as cash variation margin on the hedges (following the contract actually held, rolled at its roll date), P&L on the unhedged part, the price of the mix, carry ranges, the next hedge roll and the probability of a bad combination (price against the hedges and curve against the client in the same month). FX and physical basis are not modelled.
+- **Model check**: the backtest results are shown on the page.
 - **Discussion points**: rule-based questions from the profile and today's market, plus geography notes on benchmarks and basis.
 
-Everything runs in the browser from the existing JSON files; no change to the hourly pipeline.
+## Range-of-outcomes model and backtest (`scripts/forecast.py`)
+
+Runs after every update (called by `monitor.py`, a few seconds). The backtest re-runs once a week (about a minute) and is kept in `data/backtest.json` (Actions cache).
+
+- **Returns**: front-contract log returns over 5 years; the last year from roll-adjusted contract data, before that Yahoo's continuous series with contract-roll days removed. A roll day is the largest move in a window around each contract's roll date (from `ROLL_RULES`), and only if it exceeds 3 robust σ, so real shocks outside roll windows are kept.
+- **Price**: GARCH(1,1) with variance targeting (Gaussian quasi-likelihood), filtered historical simulation that draws whole historical days of standardised residuals across all markets (fat tails and co-movement kept). No drift: the model forecasts the width of outcomes, not the direction.
+- **Curve**: shape = annualised log spreads of the next five contracts against the front. Two principal-component factors (slope, curvature), simulated as a random walk with shocks scaled by their own EWMA volatility (λ = 0.97), linked to the same-day price shock (β) and widened by 1.1. In the data a +1 σ price shock flattens every curve (towards backwardation), most in energy.
+- **Backtest**, rolling origins every 21 trading days since December 2015, refits on past data only:
+
+| | 2 weeks | 1 month |
+|---|---|---|
+| Price, all 15 markets (1,912 windows): 90% range missed | 10.8% | 9.8% |
+| … in turbulent periods (20-day vol > 1.25 × 1-year vol) | 8.8% | 8.8% |
+| Constant-volatility benchmark in turbulent periods | 16.7% | 16.2% |
+| Curve slope, EIA monthly WTI / Henry Hub 1990–2024 | – | 9.5% / 10.0% |
+| Curve slope, site's own daily curves (May–Nov 2026, short sample) | 11.5% | 10.4% |
+
+  Misses are not clustered (Christoffersen test) for the price model; the constant-volatility benchmark and a mean-reverting constant-volatility curve model both failed that test and were dropped. Kupiec and Christoffersen p-values per market are in `data/backtest.json`.
+
+```bash
+python scripts/forecast.py                 # refit, write site/forecast.json
+python scripts/forecast.py --backtest      # also re-run the backtest
+```
 
 ## Run locally
 

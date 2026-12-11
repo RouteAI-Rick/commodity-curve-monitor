@@ -10,7 +10,7 @@ on:
   workflow_dispatch:            # run manually from the Actions tab
   push:
     branches: [main]
-    paths: ["site/**", "scripts/**", "data/eia_curves.json", ".github/workflows/update.yml"]
+    paths: ["site/**", "scripts/**", "data/eia_curves.json", ".github/workflows/update.yml", "requirements.txt"]
 
 # The site is hosted on GitHub Pages (free for public repositories, no deploy limit).
 # One-time setup: repository Settings -> Pages -> Source: "GitHub Actions".
@@ -51,8 +51,24 @@ jobs:
           key: monitor-db-${{ github.run_id }}
           restore-keys: monitor-db-
 
+      # monitor.py also refits the range-of-outcomes models (scripts/forecast.py, a few seconds).
+      # Their backtest takes about a minute, so it is kept in its own cache and re-run once a week.
+      - name: Restore backtest
+        uses: actions/cache/restore@v4
+        with:
+          path: data/backtest.json
+          key: backtest-${{ github.run_id }}
+          restore-keys: backtest-
+
       - name: Fetch prices and build site data
         run: python scripts/monitor.py --once
+
+      - name: Save backtest
+        if: hashFiles('data/backtest.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: data/backtest.json
+          key: backtest-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Save database
         uses: actions/cache/save@v4

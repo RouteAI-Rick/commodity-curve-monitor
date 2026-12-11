@@ -593,6 +593,13 @@ def run_once(a):
         build(con, a.dir, a.band, a.contracts, a.hurdle)
     finally:
         con.close()
+    try:  # range-of-outcomes models for the Client profile tab (backtest re-run weekly)
+        import subprocess
+        subprocess.run([sys.executable, os.path.join(SCRIPTS, "forecast.py"), "--backtest-days", "7",
+                        "--data", os.path.join(a.dir, "site", "data.json"), "--out", os.path.join(a.dir, "site", "forecast.json"),
+                        "--bt", os.path.join(a.dir, "data", "backtest.json")], check=True)
+    except Exception as e:
+        log.warning("forecast models not updated: %s", e)
 
 
 def serve(site, port):

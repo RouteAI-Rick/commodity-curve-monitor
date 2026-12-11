@@ -204,7 +204,11 @@ input[type=range]{border:0;padding:0;min-height:24px;width:100%;accent-color:var
 <div class="fig"><div id="fcChart"></div></div>
 <div class="stats" id="fcStats"></div>
 <h3 class="sub" style="margin-top:14px" data-t="fcPerT"></h3>
-<div class="scroll"><table><thead><tr><th data-t="thCom"></th><th class="n" data-t="fcNow"></th><th class="n" data-t="fc2w"></th><th class="n" data-t="fc1m"></th><th class="n" data-t="fcVol"></th><th class="n" data-t="fcCarry"></th></tr></thead><tbody id="fcTab"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th data-t="thCom"></th><th class="n" data-t="fcNow"></th><th class="n" data-t="fc2w"></th><th class="n" data-t="fc1m"></th><th class="n" data-t="fcVol"></th><th class="n"><span data-t="fcBt"></span><span data-h="prCheck"></span></th></tr></thead><tbody id="fcTab"></tbody></table></div>
+<div id="fcCurveWrap"><h3 class="sub" style="margin-top:14px"><span data-t="fcCurveT"></span><span data-h="prJoint"></span></h3>
+<div class="scroll"><table><thead><tr><th data-t="thCom"></th><th class="n" data-t="fcCarryNow"></th><th class="n" data-t="fcCarry2"></th><th class="n" data-t="fcCarry1"></th><th class="n" data-t="fcRoll"></th><th class="n" data-t="fcComb"></th></tr></thead><tbody id="fcCurve"></tbody></table></div>
+<p class="small mute" data-t="fcCurveNote"></p></div>
+<div class="card" style="margin-top:14px"><h3><span data-t="ckT"></span><span data-h="prCheck"></span></h3><div id="fcCheck"></div></div>
 <p class="small mute" style="margin-top:10px" data-t="fcMethod"></p>
 </div></section>
 
@@ -325,7 +329,7 @@ const iso=x=>new Date(x).toISOString().slice(0,10);
 const probe=document.createElement('i');probe.style.display='none';document.body.append(probe);
 const css=n=>{probe.style.color='var('+n+')';return getComputedStyle(probe).color};
 const al=(c,a)=>{const m=c.match(/[\d.]+/g)||[0,0,0];return'rgba('+m[0]+','+m[1]+','+m[2]+','+a+')'};
-let D=null,SN=null,CM=null,AN=null;
+let D=null,SN=null,CM=null,AN=null,FX=null;
 const nm=r=>D&&D.meta[r]?D.meta[r].name[L]||D.meta[r].name.en:r;
 
 // Light markdown: paragraphs, "- " bullet lists and **bold**. Input is escaped first.
@@ -492,7 +496,15 @@ document.querySelectorAll('#theme button').forEach(b=>b.onclick=()=>{document.do
 // ===================== Client profile tab =====================
 // A relationship manager describes a client archetype (commodity mix, average net position, hedge ratio, geography).
 // The tab reads today's curves from that client's side and gives a statistical range of outcomes for 2 weeks and 1 month.
-Object.assign(T.en,{tabMarket:'Market monitor',tabProfile:'Client profile',
+Object.assign(T.en,{fcNoModel:'The model file (forecast.json) is not available yet; it is written by scripts/forecast.py.',fcBt:'Backtest: 1-month misses (windows)',
+fcCurveT:'Curve outlook: carry, next hedge roll and bad combinations',fcCarryNow:'Carry now',fcCarry2:'Carry in 2 weeks (90%)',fcCarry1:'Carry in 1 month (90%)',fcRoll:'Next hedge roll: M1→M2 spread (90%)',fcComb:'Bad combination, 1 month (if unrelated)',
+fcCurveNote:'Carry ranges are median (5% … 95%) on the contracts still in the curve at that date. ¹ Henry Hub and heating oil: the monitor uses the 12-month spread; the simulated carry is the slope M1–M4 of the six simulated contracts. Bad combination: share of simulated months in which the price moves against the hedges by more than 1 σ and the curve also turns against this client (long: carry below −band; short: carry above the cost of carry). In brackets: the share if price and curve moved independently.',
+fcNoisy:'⚠ curve unusually volatile now: ranges wide, check the quotes',ckT:'Model check (backtest)',
+ck:{price:'**Price ranges**: tested on {n} past dates across all markets since {y}, each forecast made only with data available at the time. The 90% range was missed **{m2}%** of the time at 2 weeks and **{m1}%** at 1 month (target 10%), {tc}% in turbulent and {cc}% in calm periods.',
+ const:'For comparison, a constant-volatility model misses **{tc}%** in turbulent and {cc}% in calm periods: right on average, wrong exactly when it matters. That is why the ranges here follow GARCH volatility.',
+ curve:'**Curve ranges** (1 month): missed {cl}% for WTI and {ng}% for Henry Hub on EIA history 1990–2024; on this site\'s own daily curves since {f}: {d2}% at 2 weeks and {d1}% at 1 month (short sample).',
+ weak:'Less reliable for: **{c}** (1-month misses significantly different from 10% in the backtest).',
+ limits:'Not modelled: physical basis, FX, new shocks without precedent, contract rolls in the price history before the last year (removed where detected).',when:'Backtest run {d}; re-run weekly.'},tabMarket:'Market monitor',tabProfile:'Client profile',
 prTitle:'Client transaction profile',prSub:'Describe how a client trades: what, in which direction and how much is hedged. The page then reads today\'s curves from that client\'s side and shows a range of outcomes for the next 2 weeks and 1 month. Profiles are kept in this browser only; use Export to share one.',
 prSaved:'Saved profiles',prPreset:'Start from archetype',prSaveB:'Save',prDelB:'Delete',prExpB:'Export',prImpB:'Import',prPrintB:'Print / PDF',prNew:'— new —',prCustom:'— choose —',
 prSavedMsg:'Saved “{n}” in this browser.',prDelMsg:'Deleted “{n}”.',prImpMsg:'Imported {n} profile(s).',prImpErr:'Could not read that file.',prNeedName:'Give the client a name first.',
@@ -515,7 +527,7 @@ fcT:'Range of outcomes: next 2 weeks and 1 month',fcSub:'Statistical ranges, not
 fcm:{margin:'Cash margin on hedges',open:'Unhedged P&L',index:'Price of the mix'},fcUnitM:'EUR m',fcUnitP:'% change',
 fcPerT:'Price ranges per commodity (front contract, 90% range)',fcNow:'Now',fc2w:'2 weeks',fc1m:'1 month',fcVol:'Volatility now / 1y avg',fcCarry:'Carry now → 1 month (90%)',
 fcS:{p5:'Worst 5% · {h}',p50:'Median · {h}',p95:'Best 5% · {h}'},fcH2:'2 weeks',fcH1:'1 month',fcNone:'Add at least one commodity with price history.',fcDays:'trading days ahead',
-fcMethod:'Method: per commodity a GARCH(1,1) volatility model is fitted on about five years of daily returns of the front contract (roll-adjusted where contract data exists, roll jumps in the older unadjusted series capped at 5 robust σ). Paths are simulated by drawing whole days of standardised residuals from history (filtered historical simulation), which keeps fat tails and the correlation between commodities. No drift is assumed. Carry range: AR(1) model on the daily carry series. Cash margin assumes the hedges sit in futures with daily variation margin; the matching gain or loss on the physical stock is only realised on sale. FX and basis (physical vs futures) are not modelled.',
+fcMethod:'Method: prices follow a GARCH(1,1) volatility model per commodity, fitted on five years of daily front-contract returns (roll-adjusted contract data for the last year; before that Yahoo\'s continuous series with contract-roll days removed). The curve shape (spreads of the next five contracts against the front, two factors: slope and curvature) follows a random walk with shocks scaled by their own recent volatility and linked to the same-day price shock. Paths draw whole historical days, which keeps fat tails and the co-movement between commodities and between price and curve. Cash margin follows the contract actually held: the front contract until its roll date, then the second contract. No drift is assumed. Models are refitted every hour by scripts/forecast.py.',
 qT:'Discussion points for the client meeting',qClient:'Questions to raise',qGeo:'Geography and basis',
 q:{longHigh:'**{c}** is in backwardation (carry {v}/yr). How are the rolls of the short hedges funded, and is stock being run down?',longEl:'**{c}** carry ({v}/yr) is below the cost of carry. Does the client still earn on storage, or is stock held for sales commitments?',
  shortHigh:'**{c}** is in steep contango ({v}/yr). Do the forward sales contracts pass on the roll cost of the long hedges, or are hedges placed in the delivery month?',shortEl:'**{c}** contango ({v}/yr) makes rolling long hedges cost money. Which contract months are the hedges in?',
@@ -524,7 +536,7 @@ q:{longHigh:'**{c}** is in backwardation (carry {v}/yr). How are the rolls of th
  mc:'In the worst 5% of simulated months the hedges need about **EUR {m} m** of cash margin ({p}% of the book). Compare with the undrawn facility.',
  open:'About **{p}%** of the book is unhedged. What are the client\'s limits for open positions, and who signs off?',low:'Hedge ratio is {h}%. Is that policy, or a temporary choice?',
  flat:'The book is close to flat. Where do timing gaps between purchases and sales open up (shipping, quality, delivery windows)?',
- season:'Seasonal steps in the curve ({k}). Does the client roll hedges across the old/new-crop or grade change, or close positions before?',none:'No specific points from today\'s market. Use the general questions on hedge policy and facility headroom.'},
+ season:'Seasonal steps in the curve ({k}). Does the client roll hedges across the old/new-crop or grade change, or close positions before?',combL:'**{c}**: in {p}% of simulated months prices rise against the hedges **and** the curve moves into backwardation at the same time ({q}% if they were unrelated). How would the client fund margin calls and roll costs together?',combS:'**{c}**: in {p}% of simulated months prices fall against the long hedges **and** the curve moves into steep contango ({q}% if they were unrelated). How would the client fund that combination?',none:'No specific points from today\'s market. Use the general questions on hedge policy and facility headroom.'},
 g:{brent:'WTI hedges for a book outside the Americas: Brent is the usual benchmark there, so a WTI hedge leaves location basis risk.',wti:'Brent hedges for a North American book: WTI is the local benchmark.',
  gas:'Henry Hub does not price European or Asian gas. TTF (Europe) or JKM (Asia) is the relevant hub; TTF has no curve on this site yet.',ttf:'TTF is shown as a price only (no curve data): carry and roll effects are not scored.',
  grain:'Grain and oilseed origins outside the US (Brazil, Argentina, Black Sea, EU) trade at a basis to CBOT (FOB premiums). That basis can move independently of the futures and is not modelled.',
@@ -533,7 +545,15 @@ g:{brent:'WTI hedges for a book outside the Americas: Brent is the usual benchma
  none:'No geography chosen. Add origin and destination regions to see basis notes.'},
 prDisc:'Pilot tool for preparing client discussions. Indicative public data (Yahoo Finance), simplified client model; not credit advice and not a forecast of prices.'});
 
-Object.assign(T.nl,{tabMarket:'Marktmonitor',tabProfile:'Klantprofiel',
+Object.assign(T.nl,{fcNoModel:'Het modelbestand (forecast.json) is er nog niet; scripts/forecast.py schrijft het.',fcBt:'Backtest: missers 1 maand (vensters)',
+fcCurveT:'Vooruitzicht curve: carry, eerstvolgende rol van de hedge en slechte combinaties',fcCarryNow:'Carry nu',fcCarry2:'Carry over 2 weken (90%)',fcCarry1:'Carry over 1 maand (90%)',fcRoll:'Eerstvolgende rol hedge: spread M1→M2 (90%)',fcComb:'Slechte combinatie, 1 maand (bij geen verband)',
+fcCurveNote:'Carry-bandbreedtes zijn mediaan (5% … 95%) op de contracten die op die datum nog in de curve staan. ¹ Henry Hub en heating oil: de monitor gebruikt de 12-maandsspread; de gesimuleerde carry is de slope M1–M4 van de zes gesimuleerde contracten. Slechte combinatie: aandeel van de gesimuleerde maanden waarin de prijs meer dan 1 σ tegen de hedges in beweegt én de curve ook tegen deze klant draait (long: carry onder −band; short: carry boven de kosten van aanhouden). Tussen haakjes: het aandeel als prijs en curve los van elkaar bewogen.',
+fcNoisy:'⚠ curve nu ongewoon volatiel: brede bandbreedtes, controleer de koersen',ckT:'Modelcontrole (backtest)',
+ck:{price:'**Prijsbandbreedtes**: getest op {n} eerdere datums over alle markten sinds {y}, elke voorspelling alleen met de data die toen beschikbaar was. De 90%-bandbreedte werd **{m2}%** van de keren gemist op 2 weken en **{m1}%** op 1 maand (doel 10%), {tc}% in onrustige en {cc}% in rustige periodes.',
+ const:'Ter vergelijking: een model met constante volatiliteit mist **{tc}%** in onrustige en {cc}% in rustige periodes: gemiddeld goed, maar fout precies wanneer het ertoe doet. Daarom volgen de bandbreedtes hier de GARCH-volatiliteit.',
+ curve:'**Curvebandbreedtes** (1 maand): {cl}% gemist voor WTI en {ng}% voor Henry Hub op EIA-historie 1990–2024; op de eigen dagcurves van deze site sinds {f}: {d2}% op 2 weken en {d1}% op 1 maand (korte reeks).',
+ weak:'Minder betrouwbaar voor: **{c}** (missers op 1 maand in de backtest significant anders dan 10%).',
+ limits:'Niet gemodelleerd: fysieke basis, valuta, nieuwe schokken zonder precedent, contractrollen in de prijshistorie van vóór het laatste jaar (verwijderd waar herkend).',when:'Backtest gedraaid {d}; wekelijks opnieuw.'},tabMarket:'Marktmonitor',tabProfile:'Klantprofiel',
 prTitle:'Transactieprofiel van de klant',prSub:'Beschrijf hoe een klant handelt: wat, in welke richting en hoeveel is afgedekt. De pagina leest dan de curves van vandaag vanuit die klant en toont een bandbreedte van uitkomsten voor de komende 2 weken en 1 maand. Profielen blijven alleen in deze browser; deel ze met Exporteren.',
 prSaved:'Opgeslagen profielen',prPreset:'Start vanuit archetype',prSaveB:'Opslaan',prDelB:'Verwijderen',prExpB:'Exporteren',prImpB:'Importeren',prPrintB:'Afdrukken / PDF',prNew:'— nieuw —',prCustom:'— kies —',
 prSavedMsg:'“{n}” opgeslagen in deze browser.',prDelMsg:'“{n}” verwijderd.',prImpMsg:'{n} profiel(en) geïmporteerd.',prImpErr:'Dit bestand kon niet worden gelezen.',prNeedName:'Geef de klant eerst een naam.',
@@ -556,7 +576,7 @@ fcT:'Bandbreedte van uitkomsten: komende 2 weken en 1 maand',fcSub:'Statistische
 fcm:{margin:'Cash margin op hedges',open:'Resultaat niet-afgedekt deel',index:'Prijs van de mix'},fcUnitM:'EUR mln',fcUnitP:'% verandering',
 fcPerT:'Prijsbandbreedte per commodity (front-contract, 90%)',fcNow:'Nu',fc2w:'2 weken',fc1m:'1 maand',fcVol:'Volatiliteit nu / gem. 1 jaar',fcCarry:'Carry nu → 1 maand (90%)',
 fcS:{p5:'Slechtste 5% · {h}',p50:'Mediaan · {h}',p95:'Beste 5% · {h}'},fcH2:'2 weken',fcH1:'1 maand',fcNone:'Voeg minstens één commodity met prijshistorie toe.',fcDays:'handelsdagen vooruit',
-fcMethod:'Methode: per commodity wordt een GARCH(1,1)-volatiliteitsmodel geschat op ongeveer vijf jaar dagrendementen van het front-contract (rolgecorrigeerd waar contractdata is; rolsprongen in de oudere ongecorrigeerde reeks afgekapt op 5 robuuste σ). Paden worden gesimuleerd door hele dagen gestandaardiseerde residuen uit de historie te trekken (filtered historical simulation); zo blijven dikke staarten en de correlatie tussen commodities behouden. Er wordt geen trend aangenomen. Carry-bandbreedte: AR(1)-model op de dagelijkse carry. Cash margin gaat uit van hedges in futures met dagelijkse variation margin; de tegenhangende winst of het verlies op de fysieke voorraad wordt pas bij verkoop gerealiseerd. Valuta en basis (fysiek tegenover futures) zijn niet gemodelleerd.',
+fcMethod:'Methode: prijzen volgen per commodity een GARCH(1,1)-volatiliteitsmodel, geschat op vijf jaar dagrendementen van het front-contract (rolgecorrigeerde contractdata voor het laatste jaar; daarvoor de doorlopende reeks van Yahoo zonder de roldagen). De vorm van de curve (spreads van de volgende vijf contracten ten opzichte van de voorkant, twee factoren: helling en kromming) volgt een random walk met schokken geschaald naar hun eigen recente volatiliteit en gekoppeld aan de prijsschok van dezelfde dag. Paden trekken hele historische dagen, zodat dikke staarten en het samen bewegen van commodities en van prijs en curve behouden blijven. Cash margin volgt het contract dat echt wordt aangehouden: het front-contract tot de roldatum, daarna het tweede contract. Er wordt geen trend aangenomen. De modellen worden elk uur opnieuw geschat door scripts/forecast.py.',
 qT:'Gesprekspunten voor het klantgesprek',qClient:'Vragen om te stellen',qGeo:'Geografie en basis',
 q:{longHigh:'**{c}** staat in backwardation (carry {v}/jaar). Hoe worden de rollen van de short hedges gefinancierd, en wordt de voorraad afgebouwd?',longEl:'De carry in **{c}** ({v}/jaar) ligt onder de kosten van aanhouden. Verdient de klant nog aan opslag, of wordt voorraad aangehouden voor verkoopverplichtingen?',
  shortHigh:'**{c}** staat in steile contango ({v}/jaar). Rekenen de vooruitverkopen de rolkosten van de long hedges door, of liggen de hedges in de leveringsmaand?',shortEl:'De contango in **{c}** ({v}/jaar) maakt het rollen van long hedges duur. In welke contractmaanden liggen de hedges?',
@@ -565,7 +585,7 @@ q:{longHigh:'**{c}** staat in backwardation (carry {v}/jaar). Hoe worden de roll
  mc:'In de slechtste 5% van de gesimuleerde maanden vragen de hedges ongeveer **EUR {m} mln** aan cash margin ({p}% van het boek). Vergelijk met de onbenutte faciliteit.',
  open:'Ongeveer **{p}%** van het boek is niet afgedekt. Wat zijn de limieten voor open posities, en wie keurt ze goed?',low:'De hedge ratio is {h}%. Is dat beleid of een tijdelijke keuze?',
  flat:'Het boek is bijna vlak. Waar ontstaan tijdsverschillen tussen inkoop en verkoop (verscheping, kwaliteit, leveringsperiodes)?',
- season:'Seizoensstappen in de curve ({k}). Rolt de klant hedges over de overgang oude/nieuwe oogst of kwaliteit heen, of worden posities eerder gesloten?',none:'Geen specifieke punten uit de markt van vandaag. Gebruik de algemene vragen over hedgebeleid en ruimte in de faciliteit.'},
+ season:'Seizoensstappen in de curve ({k}). Rolt de klant hedges over de overgang oude/nieuwe oogst of kwaliteit heen, of worden posities eerder gesloten?',combL:'**{c}**: in {p}% van de gesimuleerde maanden stijgen de prijzen tegen de hedges in **én** gaat de curve tegelijk in backwardation ({q}% als ze los van elkaar bewogen). Hoe financiert de klant margin calls en rolkosten samen?',combS:'**{c}**: in {p}% van de gesimuleerde maanden dalen de prijzen tegen de long hedges in **én** gaat de curve in steile contango ({q}% als ze los van elkaar bewogen). Hoe financiert de klant die combinatie?',none:'Geen specifieke punten uit de markt van vandaag. Gebruik de algemene vragen over hedgebeleid en ruimte in de faciliteit.'},
 g:{brent:'WTI-hedges voor een boek buiten Amerika: daar is Brent de gangbare benchmark, dus een WTI-hedge laat locatiebasisrisico open.',wti:'Brent-hedges voor een Noord-Amerikaans boek: WTI is daar de lokale benchmark.',
  gas:'Henry Hub prijst geen Europees of Aziatisch gas. TTF (Europa) of JKM (Azië) is de relevante hub; TTF heeft op deze site nog geen curve.',ttf:'TTF staat er alleen als prijs (geen curvedata): carry- en roleffecten worden niet beoordeeld.',
  grain:'Granen en oliezaden van buiten de VS (Brazilië, Argentinië, Zwarte Zee, EU) handelen tegen een basis ten opzichte van CBOT (FOB-premies). Die basis kan los van de futures bewegen en is niet gemodelleerd.',
@@ -575,6 +595,8 @@ g:{brent:'WTI-hedges voor een boek buiten Amerika: daar is Brent de gangbare ben
 prDisc:'Pilot voor het voorbereiden van klantgesprekken. Indicatieve openbare data (Yahoo Finance), vereenvoudigd klantmodel; geen kredietadvies en geen prijsvoorspelling.'});
 
 Object.assign(H.en,{
+prCheck:['Model check','Each range is tested on history: the model is re-run at past dates using only the data available then, and we count how often the actual move fell outside the 90% range. A well-calibrated range is missed about 10% of the time, and the misses are spread out rather than bunched in turbulent periods.\n\nThe column in the price table shows this per commodity for 1 month, with the number of test windows in brackets. With about 130 windows, anything between roughly 5% and 15% is consistent with 10%.'],
+prJoint:['Price and curve together','The curve is simulated on the same paths as the price. In the data, a price rise of one standard deviation comes with a flatter curve (towards backwardation), most strongly in energy. So the combination that hurts a long, hedged trader most (margin calls from rising prices plus roll costs from backwardation) is more likely than if the two were unrelated.\n- **Carry ranges** use the contracts still in the curve at that date.\n- **Next hedge roll**: if the front contract leaves the curve within a month, the date and the simulated spread between the first and second contract at that moment. Positive = contango: a short hedge earns it, a long hedge pays it.\n- **Bad combination**: the share of simulated months with an adverse price move of more than 1 σ and an adverse curve together, with the share under independence in brackets.'],
 prIntro:['Client transaction profile','A simple model of how a client trades, for preparing a conversation:\n- **Commodity mix**: what the client trades, as a share of revenue or exposure.\n- **Average net position**: from fully **short** (sold forward, not yet bought) to fully **long** (holds stock), as a share of the book.\n- **Hedge ratio**: how much of that net position is hedged with futures. A long client hedges with short futures; a short client with long futures.\n- **Geography**: where the client buys and sells. Used for notes on basis risk.\n\nThe same market data is then read from the client\'s side: a curve that hurts a stockholder can help a forward seller, and the other way round.'],
 prBook:['Trade book','The average size of the client\'s trade book (exposure or inventory plus open forward positions), in EUR million. Used only to turn percentages into amounts in the range of outcomes. FX is ignored.'],
 prPos:['Average net position','Where the client usually sits, as a share of the book:\n- **+100%**: everything bought and held as stock, not yet sold.\n- **0%**: back-to-back, purchases matched by sales.\n- **−100%**: everything sold forward, not yet bought.\n\nPhysical traders are rarely at the extremes; most sit between +20% and +80% (stockholders) or −20% and −60% (forward sellers).'],
@@ -582,8 +604,10 @@ prHedge:['Hedge ratio','The share of the net position that is hedged with exchan
 prMix:['Commodity mix','Add the commodities the client trades with their share of revenue or exposure. Weights are scaled to 100%, so rough numbers are fine. TTF has a price but no curve on this site.'],
 prGeo:['Geography','The regions where the client sources and sells. The page uses them for notes on benchmark choice and basis risk (e.g. WTI hedges for a European book, CBOT hedges for Brazilian soybeans). They do not change the numbers.'],
 prCurve:['Curve for this client','The same curve can help one client and hurt another:\n- **Long stock, short hedges**: carry below −band is **high** (every roll costs money), below the {h}%/yr cost of carry **elevated**, above it **low**. Same as the market monitor.\n- **Short physical, long hedges**: rolling a long hedge costs the contango. Carry above {h}%/yr is **elevated**, above twice that **high**. Backwardation does not cost roll money, but signals a tight market where covering forward sales gets expensive: below −band **elevated**, below −{h}%/yr **high**.\n- **Close to flat** (between −10% and +10%): low; only timing gaps matter.\n\n**Roll result** = net position × hedge ratio × carry: what rolling the hedges earns (+) or costs (−) per year, as a share of that commodity\'s part of the book.\n\n**Margin on hedges** looks at the last 5-day move in σ against the hedges: up for short hedges, down for long hedges. ≥ 1 σ elevated, ≥ 2 σ high.'],
-prFc:['Range of outcomes','A statistical spread of what could happen in the next 10 (2 weeks) and 21 (1 month) trading days, based on today\'s volatility and how the commodities moved together in the past.\n- **Cash margin on hedges**: variation margin paid (−) or received (+) on the futures hedges. This is the liquidity need that would show up in facility usage.\n- **Unhedged P&L**: gain or loss on the open part of the position.\n- **Price of the mix**: weighted price change of the client\'s commodities.\n\nThe model forecasts **how wide** outcomes can be, not **which way** prices go. GARCH captures that calm periods are followed by calm and volatile by volatile; ranges are reasonably reliable at 2–4 weeks, less so for shocks with no precedent.']});
+prFc:['Range of outcomes','A statistical spread of what could happen in the next 10 (2 weeks) and 21 (1 month) trading days, based on today\'s volatility and how the commodities moved together in the past.\n- **Cash margin on hedges**: variation margin paid (−) or received (+) on the futures hedges. This is the liquidity need that would show up in facility usage.\n- **Unhedged P&L**: gain or loss on the open part of the position.\n- **Price of the mix**: weighted price change of the client\'s commodities.\n\nThe model forecasts **how wide** outcomes can be, not **which way** prices go. GARCH captures that calm periods are followed by calm and volatile by volatile. The backtest (Model check, below) shows the ranges hold at about the 10% miss rate they promise, also in turbulent periods; they cannot foresee shocks with no precedent.']});
 Object.assign(H.nl,{
+prCheck:['Modelcontrole','Elke bandbreedte is getest op de historie: het model is op eerdere datums opnieuw gedraaid met alleen de data die toen beschikbaar was, en geteld is hoe vaak de werkelijke beweging buiten de 90%-bandbreedte viel. Een goed gekalibreerde bandbreedte wordt ongeveer 10% van de keren gemist, en de missers zijn verspreid in plaats van opgehoopt in onrustige periodes.\n\nDe kolom in de prijstabel toont dit per commodity voor 1 maand, met het aantal testvensters tussen haakjes. Bij ongeveer 130 vensters past alles tussen ruwweg 5% en 15% bij 10%.'],
+prJoint:['Prijs en curve samen','De curve wordt op dezelfde paden gesimuleerd als de prijs. In de data gaat een prijsstijging van één standaardafwijking samen met een vlakkere curve (richting backwardation), het sterkst bij energie. De combinatie die een long, afgedekte trader het meest raakt (margin calls door stijgende prijzen plus rolkosten door backwardation) is dus waarschijnlijker dan wanneer beide los van elkaar bewogen.\n- **Carry-bandbreedtes** gebruiken de contracten die op die datum nog in de curve staan.\n- **Eerstvolgende rol van de hedge**: als het front-contract binnen een maand uit de curve gaat, de datum en de gesimuleerde spread tussen het eerste en tweede contract op dat moment. Positief = contango: een short hedge verdient die, een long hedge betaalt die.\n- **Slechte combinatie**: het aandeel gesimuleerde maanden met een ongunstige prijsbeweging van meer dan 1 σ én een ongunstige curve tegelijk, met tussen haakjes het aandeel bij onafhankelijkheid.'],
 prIntro:['Transactieprofiel van de klant','Een eenvoudig model van hoe een klant handelt, om een gesprek voor te bereiden:\n- **Commodity-mix**: wat de klant verhandelt, als aandeel van omzet of exposure.\n- **Gemiddelde netto positie**: van volledig **short** (vooruit verkocht, nog niet ingekocht) tot volledig **long** (houdt voorraad), als aandeel van het boek.\n- **Hedge ratio**: hoeveel van die netto positie met futures is afgedekt. Een long klant dekt af met short futures; een short klant met long futures.\n- **Geografie**: waar de klant inkoopt en verkoopt. Gebruikt voor notities over basisrisico.\n\nDezelfde marktdata wordt dan vanuit de klant gelezen: een curve die een voorraadhouder pijn doet, kan een vooruitverkoper helpen, en andersom.'],
 prBook:['Handelsboek','De gemiddelde omvang van het handelsboek van de klant (exposure of voorraad plus open termijnposities), in EUR miljoen. Alleen gebruikt om percentages om te zetten in bedragen bij de bandbreedte van uitkomsten. Valuta wordt genegeerd.'],
 prPos:['Gemiddelde netto positie','Waar de klant meestal zit, als aandeel van het boek:\n- **+100%**: alles ingekocht en als voorraad aangehouden, nog niet verkocht.\n- **0%**: back-to-back, inkoop gedekt door verkoop.\n- **−100%**: alles vooruit verkocht, nog niet ingekocht.\n\nFysieke traders zitten zelden aan de uitersten; de meeste tussen +20% en +80% (voorraadhouders) of −20% en −60% (vooruitverkopers).'],
@@ -591,7 +615,7 @@ prHedge:['Hedge ratio','Het deel van de netto positie dat met beursfutures is af
 prMix:['Commodity-mix','Voeg de commodities toe die de klant verhandelt, met hun aandeel in omzet of exposure. De gewichten worden naar 100% geschaald, dus ruwe getallen volstaan. TTF heeft op deze site een prijs maar geen curve.'],
 prGeo:['Geografie','De regio\'s waar de klant inkoopt en verkoopt. De pagina gebruikt ze voor notities over de keuze van benchmark en basisrisico (bijv. WTI-hedges voor een Europees boek, CBOT-hedges voor Braziliaanse sojabonen). Ze veranderen de cijfers niet.'],
 prCurve:['Curve voor deze klant','Dezelfde curve kan de ene klant helpen en de andere schaden:\n- **Long voorraad, short hedges**: carry onder −band is **hoog** (elke rol kost geld), onder {h}%/jaar aan kosten **verhoogd**, daarboven **laag**. Gelijk aan de marktmonitor.\n- **Short fysiek, long hedges**: het rollen van een long hedge kost de contango. Carry boven {h}%/jaar is **verhoogd**, boven het dubbele **hoog**. Backwardation kost geen rolgeld, maar wijst op een krappe markt waarin het dekken van vooruitverkopen duur wordt: onder −band **verhoogd**, onder −{h}%/jaar **hoog**.\n- **Bijna vlak** (tussen −10% en +10%): laag; alleen tijdsverschillen tellen.\n\n**Rolresultaat** = netto positie × hedge ratio × carry: wat het rollen van de hedges per jaar oplevert (+) of kost (−), als aandeel van het deel van het boek in die commodity.\n\n**Margin op hedges** kijkt naar de beweging van de laatste 5 dagen in σ tegen de hedges in: omhoog voor short hedges, omlaag voor long hedges. ≥ 1 σ verhoogd, ≥ 2 σ hoog.'],
-prFc:['Bandbreedte van uitkomsten','Een statistische spreiding van wat er de komende 10 (2 weken) en 21 (1 maand) handelsdagen kan gebeuren, op basis van de volatiliteit van vandaag en hoe de commodities in het verleden samen bewogen.\n- **Cash margin op hedges**: variation margin betaald (−) of ontvangen (+) op de futures-hedges. Dit is de liquiditeitsbehoefte die in het gebruik van de faciliteit zou opduiken.\n- **Resultaat niet-afgedekt deel**: winst of verlies op het open deel van de positie.\n- **Prijs van de mix**: gewogen prijsverandering van de commodities van de klant.\n\nHet model voorspelt **hoe breed** de uitkomsten kunnen zijn, niet **welke kant** de prijzen op gaan. GARCH vangt dat rustige periodes gevolgd worden door rust en volatiele door volatiliteit; de bandbreedtes zijn redelijk betrouwbaar op 2–4 weken, minder bij schokken zonder precedent.']});
+prFc:['Bandbreedte van uitkomsten','Een statistische spreiding van wat er de komende 10 (2 weken) en 21 (1 maand) handelsdagen kan gebeuren, op basis van de volatiliteit van vandaag en hoe de commodities in het verleden samen bewogen.\n- **Cash margin op hedges**: variation margin betaald (−) of ontvangen (+) op de futures-hedges. Dit is de liquiditeitsbehoefte die in het gebruik van de faciliteit zou opduiken.\n- **Resultaat niet-afgedekt deel**: winst of verlies op het open deel van de positie.\n- **Prijs van de mix**: gewogen prijsverandering van de commodities van de klant.\n\nHet model voorspelt **hoe breed** de uitkomsten kunnen zijn, niet **welke kant** de prijzen op gaan. GARCH vangt dat rustige periodes gevolgd worden door rust en volatiele door volatiliteit. De backtest (Modelcontrole, hieronder) laat zien dat de bandbreedtes het beloofde misserpercentage van ongeveer 10% halen, ook in onrustige periodes; schokken zonder precedent kunnen ze niet voorzien.']});
 
 const REGIONS=['eu','na','sa','bs','af','me','ap'];
 const PRESETS={grain:{pos:70,hedge:90,book:50,geo:['eu','na','sa'],mix:[['ZW',40],['ZC',35],['ZS',25]]},
@@ -688,68 +712,61 @@ function prNow(){const W=mixW(),p=PR.pos/100,h=PR.hedge/100,tb=$('prTab');tb.inn
  const el=$('prTiles');el.innerHTML='';for(const [l,v] of tiles){const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');
   if(v==='mc'){b.id='prMcTile';b.textContent='…'}else if(v in RANK)b.append(badge('r-'+v,t('risk.'+v)));else b.textContent=v==null?'–':v;s.textContent=l;d.append(b,s);el.append(d)}}
 
-// ---------- statistics: GARCH(1,1) + filtered historical simulation ----------
-function nelder(f,x0,it=250){let S0=[x0,[x0[0]+.6,x0[1]],[x0[0],x0[1]+.6]].map(x=>[x,f(x)]);
- const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
- for(let k=0;k<it;k++){S0.sort((a,b)=>a[1]-b[1]);const [B,G,Wo]=S0,c=mid(B[0],G[0]),at=q=>[c[0]+q*(Wo[0][0]-c[0]),c[1]+q*(Wo[0][1]-c[1])];
-  const r=at(-1),fr=f(r);
-  if(fr<B[1]){const e=at(-2),fe=f(e);S0[2]=fe<fr?[e,fe]:[r,fr]}
-  else if(fr<G[1])S0[2]=[r,fr];
-  else{const ct=at(.5),fc=f(ct);if(fc<Wo[1])S0[2]=[ct,fc];else{const m1=mid(B[0],G[0]),m2=mid(B[0],Wo[0]);S0[1]=[m1,f(m1)];S0[2]=[m2,f(m2)]}}
-  if(Math.abs(S0[2][1]-S0[0][1])<1e-8)break}
- S0.sort((a,b)=>a[1]-b[1]);return S0[0][0]}
-function retSeries(r){const raw=D.daily[r];if(!raw||raw.d.length<60)return[];const last=raw.d[raw.d.length-1],cut=iso(pt(last)-5*365.25*DAY);
- const a=D.adj&&D.adj[r],am=new Map();let a0='9999';
- if(a&&a.d.length>20){a0=a.d[0];for(let i=1;i<a.d.length;i++)if(a.v[i]>0&&a.v[i-1]>0)am.set(a.d[i],Math.log(a.v[i]/a.v[i-1]))}
- const out=[];
- for(let i=1;i<raw.d.length;i++){const d=raw.d[i];if(d<cut||d>a0)continue;const v1=raw.v[i],v0=raw.v[i-1];if(!(v1>0&&v0>0)||pt(d)-pt(raw.d[i-1])>7*DAY)continue;out.push([d,Math.log(v1/v0),1])}
- for(const [d,x] of am)out.push([d,x,0]);
- const ab=out.map(q=>Math.abs(q[1]));
- for(let i=0;i<out.length;i++){if(!out[i][2])continue;const w=ab.slice(Math.max(0,i-60),i+1).sort((x,y)=>x-y),c=5*1.4826*(w[w.length>>1]||1e-3);
-  if(out[i][1]>c)out[i][1]=c;else if(out[i][1]<-c)out[i][1]=-c}
- return out}
-const GC={};
-function gfit(r){const key=r+'|'+D.generated;if(key in GC)return GC[key];const R=retSeries(r);if(R.length<120)return GC[key]=null;
- const x=R.map(q=>q[1]),n=x.length,mu=x.reduce((a,b)=>a+b,0)/n,e=x.map(v=>v-mu),vl=e.reduce((a,b)=>a+b*b,0)/n,sg=u=>1/(1+Math.exp(-u));
- const run=(P,s,keep)=>{const a=P*s,b=P*(1-s),w=vl*(1-P);let h=vl,ll=0;const z=keep?new Float64Array(n):null;
-  for(let i=0;i<n;i++){ll+=Math.log(h)+e[i]*e[i]/h;if(keep)z[i]=e[i]/Math.sqrt(h);h=w+a*e[i]*e[i]+b*h}return keep?{h,z}:ll};
- const u=nelder(v=>run(.999*sg(v[0]),sg(v[1])),[2.5,-2]),P=.999*sg(u[0]),s=sg(u[1]),o=run(P,s,true);
- const l1=e.slice(-252);return GC[key]={vl,a:P*s,b:P*(1-s),w:vl*(1-P),h1:o.h,z:o.z,d:R.map(q=>q[0]),vol1y:Math.sqrt(l1.reduce((a,b)=>a+b*b,0)/l1.length*252)*100,volNow:Math.sqrt(o.h*252)*100}}
+// ---------- statistics: joint price + curve simulation (models fitted by scripts/forecast.py) ----------
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const NS=2000,HD=21;const SIM={};
-function simulate(codes){const key=codes.join(',')+'|'+D.generated;if(SIM[key])return SIM[key];
- const ok=codes.filter(r=>gfit(r)),G=ok.map(gfit),k=ok.length;if(!k)return null;
- const maps=G.map(g=>{const m=new Map();g.d.forEach((d,i)=>m.set(d,g.z[i]));return m});
- const dates=G[0].d.filter(d=>maps.every(m=>m.has(d))),joint=dates.length>=250,rows=joint?dates.map(d=>maps.map(m=>m.get(d))):null;
- const out=new Float32Array(NS*HD*k),rnd=rng(20261211),h=new Float64Array(k),cum=new Float64Array(k);
- for(let p=0;p<NS;p++){for(let j=0;j<k;j++){h[j]=G[j].h1;cum[j]=0}
-  for(let t=0;t<HD;t++){const row=joint?rows[Math.floor(rnd()*rows.length)]:null;
-   for(let j=0;j<k;j++){const g=G[j],z=joint?row[j]:g.z[Math.floor(rnd()*g.z.length)],x=Math.sqrt(h[j])*z;cum[j]+=x;h[j]=g.w+g.a*x*x+g.b*h[j];out[(p*HD+t)*k+j]=Math.expm1(cum[j])}}}
- return SIM[key]={codes:ok,out,k,joint}}
 const qtl=(a,p)=>{const i=(a.length-1)*p,l=Math.floor(i),u=Math.ceil(i);return a[l]+(a[u]-a[l])*(i-l)};
-function carryRange(r,hd){const s=D.curves.daily[r];if(!s||!s.carry)return null;const c=s.carry,xs=[],ys=[];
- for(let i=1;i<c.length;i++)if(c[i]!=null&&c[i-1]!=null){xs.push(c[i-1]);ys.push(c[i])}if(xs.length<40)return null;
- const n=xs.length,mx=xs.reduce((a,b)=>a+b,0)/n,my=ys.reduce((a,b)=>a+b,0)/n;let sxy=0,sxx=0;for(let i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)**2}
- let b=Math.min(.995,Math.max(0,sxy/sxx));const a=my-b*mx,mu=a/(1-b);let se=0;for(let i=0;i<n;i++)se+=(ys[i]-a-b*xs[i])**2;const sd=Math.sqrt(se/(n-2));
- let x0=null;for(let i=c.length-1;i>=0;i--)if(c[i]!=null){x0=c[i];break}if(x0==null)return null;
- const m=mu+b**hd*(x0-mu),v=sd*sd*(1-b**(2*hd))/(1-b*b),z=1.645*Math.sqrt(v);return[m-z,m+z]}
+function bizDays(n){const o=[];let d=new Date();d.setUTCHours(0,0,0,0);while(o.length<n){d=new Date(d.getTime()+DAY);const w=d.getUTCDay();if(w&&w<6)o.push(d.getTime())}return o}
+// log-linear slope (%/yr) through points (months after front, log price relative to front)
+function slopeXY(x,y){const n=x.length;let mx=0,my=0;for(let i=0;i<n;i++){mx+=x[i];my+=y[i]}mx/=n;my/=n;let sxy=0,sxx=0;for(let i=0;i<n;i++){sxy+=(x[i]-mx)*(y[i]-my);sxx+=(x[i]-mx)**2}return sxx?1200*sxy/sxx:NaN}
+function simulate(codes){if(!FX)return null;const key=codes.join(',')+'|'+FX.generated;if(SIM[key])return SIM[key];
+ const ok=codes.filter(r=>FX.price[r]&&FX.z[r]),k=ok.length;if(!k)return null;
+ const P=ok.map(r=>FX.price[r]),Z=ok.map(r=>FX.z[r]),C=ok.map(r=>FX.curve[r]||null);
+ const rows=[];for(let i=0;i<FX.z_d.length;i++)if(Z.every(z=>z[i]!=null))rows.push(i);const joint=rows.length>=250;
+ const own=Z.map(z=>{const a=[];z.forEach((v,i)=>{if(v!=null)a.push(v)});return a});
+ const days=bizDays(HD),dIso=days.map(iso);
+ // curve bookkeeping per commodity: roll day of the hedge, contracts used for the carry at 2 weeks and 1 month
+ const CI=C.map(c=>{if(!c)return null;const last=c.contracts[0][2];let rollT=-2;for(let t=0;t<HD;t++)if(dIso[t]<=last)rollT=t;if(last<dIso[0])rollT=-1;
+  const win=c.carry_window||null,pick=h=>{const alive=c.contracts.map((q,i)=>[q,i]).filter(([q])=>q[2]>=dIso[h-1]);let use=win?alive.filter(([q])=>win.includes(q[0])):[];if(use.length<2)use=alive.slice(0,4);return use.map(([,i])=>i)};
+  return{rollT:rollT>=HD-1?-2:rollT,x2:c.contracts[1][1],c10:pick(H2),c21:pick(H1),nf:c.f_now.length}});
+ const L=new Float32Array(NS*HD*k),M=new Float32Array(NS*HD*k),Y2R=new Float32Array(NS*k),CR={10:new Float32Array(NS*k),21:new Float32Array(NS*k)};
+ const rnd=rng(20261211),h=new Float64Array(k),cum=new Float64Array(k),f=C.map(c=>c?new Float64Array(c.f_now.length):null),vf=new Float64Array(k),shp=C.map(c=>c?new Float64Array(c.k):null);
+ const shapeNow=(j)=>{const c=C[j],s=shp[j];for(let q=0;q<c.k;q++){let v=c.mu[q]+(c.r0?c.r0[q]:0);for(let m=0;m<c.f_now.length;m++)v+=c.V[q][m]*f[j][m];s[q]=v}return s};
+ const y2=j=>shp[j][0]*CI[j].x2/1200;
+ const carryAt=(j,idx)=>{const c=C[j],s=shp[j],x=[],y=[];for(const i of idx){const xm=c.contracts[i][1];x.push(xm);y.push(i?s[i-1]*xm/1200:0)}const x0=x[0],y0=y[0];return slopeXY(x.map(v=>v-x0),y.map(v=>v-y0))};
+ for(let p=0;p<NS;p++){for(let j=0;j<k;j++){h[j]=P[j].h1;cum[j]=0;if(C[j]){f[j].set(C[j].f_now);vf[j]=C[j].s_now**2}}
+  const rollBase=new Float64Array(k),rollL=new Float64Array(k);
+  for(let j=0;j<k;j++)if(C[j]&&CI[j].rollT===-1){shapeNow(j);rollL[j]=0;rollBase[j]=y2(j)}
+  for(let t=0;t<HD;t++){const ri=joint?rows[Math.floor(rnd()*rows.length)]:-1;
+   for(let j=0;j<k;j++){const pj=P[j],z=joint?Z[j][ri]:own[j][Math.floor(rnd()*own[j].length)],x=Math.sqrt(h[j])*z;cum[j]+=x;h[j]=pj.w+pj.a*x*x+pj.b*h[j];
+    const o=(p*HD+t)*k+j;L[o]=cum[j];const c=C[j];
+    if(!c){M[o]=Math.expm1(cum[j]);continue}
+    // curve factors: random walk, EWMA-scaled shocks linked to today's price shock
+    const nu=c.nu[Math.floor(rnd()*c.nu.length)],sd=Math.sqrt(vf[j]);let e2=0;
+    for(let m=0;m<f[j].length;m++){const e=c.scale*sd*(c.beta[m]*z+nu[m]);f[j][m]+=e;e2+=e*e}vf[j]=c.lam*vf[j]+(1-c.lam)*e2/f[j].length;
+    shapeNow(j);const ci=CI[j];
+    // cash margin per unit of a long futures position: front contract until the roll, then the second contract
+    if(ci.rollT<=-2||t<=ci.rollT){M[o]=Math.expm1(cum[j]);if(t===ci.rollT){rollL[j]=cum[j];rollBase[j]=y2(j);Y2R[p*k+j]=y2(j)}}
+    else M[o]=Math.expm1(rollL[j])+Math.exp(cum[j]+y2(j))-Math.exp(rollL[j]+rollBase[j]);
+    if(t===H2-1)CR[10][p*k+j]=carryAt(j,ci.c10);if(t===H1-1)CR[21][p*k+j]=carryAt(j,ci.c21)}}}
+ return SIM[key]={codes:ok,k,L,M,Y2R,CR,CI,joint,days}}
+const H2=10,H1=21;
+function colQ(arr,k,j,t0,ps){const a=new Float64Array(NS);for(let p=0;p<NS;p++)a[p]=t0==null?arr[p*k+j]:arr[(p*HD+t0)*k+j];a.sort();return ps.map(q=>qtl(a,q))}
 
 // ---------- range of outcomes ----------
 const FC={metric:'margin'};
-function bizDays(n){const o=[];let d=new Date();d.setUTCHours(0,0,0,0);while(o.length<n){d=new Date(d.getTime()+DAY);const w=d.getUTCDay();if(w&&w<6)o.push(d.getTime())}return o}
 function prForecast(){const W=mixW(),p=PR.pos/100,h=PR.hedge/100,B=PR.book||0;
  segs($('fcMetric'),[['margin',t('fcm.margin')],['open',t('fcm.open')],['index',t('fcm.index')]],FC.metric,v=>{FC.metric=v;prForecast()});
- const sim=W.length?simulate(W.map(q=>q[0])):null,st=$('fcStats'),tb=$('fcTab');st.innerHTML='';tb.innerHTML='';
- if(!sim){chart('fcChart').clear();st.textContent=t('fcNone');const mt=$('prMcTile');if(mt)mt.textContent='–';return}
- const wOf=r=>(W.find(q=>q[0]===r)||[0,0])[1],wsum=sim.codes.reduce((a,r)=>a+wOf(r),0)||1;
- const coef=sim.codes.map(r=>{const w=wOf(r);return FC.metric==='margin'?-p*h*w*B:FC.metric==='open'?p*(1-h)*w*B:w/wsum*100});
- const mcoef=sim.codes.map(r=>-p*h*wOf(r)*B);
- const val=(c,pi,t0)=>{let v=0;for(let j=0;j<sim.k;j++)v+=c[j]*sim.out[(pi*HD+t0)*sim.k+j];return v};
- const qs=[.05,.25,.5,.75,.95],band5=qs.map(()=>[0]),buf=new Float64Array(NS);
- for(let t0=0;t0<HD;t0++){for(let pi=0;pi<NS;pi++)buf[pi]=val(coef,pi,t0);const s=Array.from(buf).sort((a,b)=>a-b);qs.forEach((q,i)=>band5[i].push(qtl(s,q)))}
- const mc=[];for(let pi=0;pi<NS;pi++)mc.push(val(mcoef,pi,HD-1));mc.sort((a,b)=>a-b);const mc5=qtl(mc,.05);
+ const sim=W.length?simulate(W.map(q=>q[0])):null,st=$('fcStats'),tb=$('fcTab'),cb=$('fcCurve');st.innerHTML='';tb.innerHTML='';cb.innerHTML='';
+ if(!sim){chart('fcChart').clear();st.textContent=FX?t('fcNone'):t('fcNoModel');const mt=$('prMcTile');if(mt)mt.textContent='–';prCheck(null);return}
+ const wOf=r=>(W.find(q=>q[0]===r)||[0,0])[1],wsum=sim.codes.reduce((a,r)=>a+wOf(r),0)||1,k=sim.k;
+ const val=(fn,pi,t0)=>{let v=0;for(let j=0;j<k;j++){const o=(pi*HD+t0)*k+j;v+=fn(j,o)}return v};
+ const fns={margin:(j,o)=>-p*h*wOf(sim.codes[j])*B*sim.M[o],open:(j,o)=>p*(1-h)*wOf(sim.codes[j])*B*Math.expm1(sim.L[o]),index:(j,o)=>wOf(sim.codes[j])/wsum*100*Math.expm1(sim.L[o])};
+ const fn=fns[FC.metric],qs=[.05,.25,.5,.75,.95],band5=qs.map(()=>[0]),buf=new Float64Array(NS);
+ for(let t0=0;t0<HD;t0++){for(let pi=0;pi<NS;pi++)buf[pi]=val(fn,pi,t0);const s=Float64Array.from(buf).sort();qs.forEach((q,i)=>band5[i].push(qtl(s,q)))}
+ const mc=new Float64Array(NS);for(let pi=0;pi<NS;pi++)mc[pi]=val(fns.margin,pi,HD-1);mc.sort();const mc5=qtl(mc,.05);
  const mt=$('prMcTile');if(mt)mt.textContent=Math.abs(p)<.1||h===0||!B?'–':mc5<0?'€'+nf(-mc5,1)+' m':'€0 m';
- const isM=FC.metric!=='index',fmt=v=>isM?eur(v):pct(v),days=bizDays(HD),xl=[L==='nl'?'nu':'now',...days.map(x=>new Date(x).toLocaleDateString(loc(),{day:'numeric',month:'short',timeZone:'UTC'}))];
+ const isM=FC.metric!=='index',fmt=v=>isM?eur(v):pct(v),xl=[L==='nl'?'nu':'now',...sim.days.map(x=>new Date(x).toLocaleDateString(loc(),{day:'numeric',month:'short',timeZone:'UTC'}))];
  const o=base(),br=css('--brand'),mute=css('--mute');o.xAxis.type='category';o.xAxis.data=xl;o.xAxis.boundaryGap=false;o.yAxis.name=isM?t('fcUnitM'):t('fcUnitP');o.yAxis.nameTextStyle={color:mute};o.yAxis.scale=false;
  o.tooltip.formatter=ps=>{const i=ps[0].dataIndex;return esc(xl[i])+(i?' (+'+i+')':'')+'<br>P95: <b>'+fmt(band5[4][i])+'</b><br>P75: '+fmt(band5[3][i])+'<br>'+(L==='nl'?'Mediaan':'Median')+': '+fmt(band5[2][i])+'<br>P25: '+fmt(band5[1][i])+'<br>P5: <b>'+fmt(band5[0][i])+'</b>'};
  const diff=(a,b)=>a.map((v,i)=>v-b[i]);
@@ -760,20 +777,48 @@ function prForecast(){const W=mixW(),p=PR.pos/100,h=PR.hedge/100,B=PR.book||0;
  o.grid.right=44;o.series.forEach(s=>s.name='');o.series[4].name=L==='nl'?'Mediaan':'Median';chart('fcChart').setOption(o,true);
  const add=(l,v)=>{const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');b.textContent=v;s.textContent=l;d.append(b,s);st.append(d)};
  for(const [hz,i] of [[t('fcH2'),10],[t('fcH1'),21]]){add(t('fcS.p5',{h:hz}),fmt(band5[0][i]));add(t('fcS.p50',{h:hz}),fmt(band5[2][i]));add(t('fcS.p95',{h:hz}),fmt(band5[4][i]))}
- sim.codes.forEach((r,j)=>{const g=gfit(r),pr=lastPrice(r),m=D.meta[r],tr=document.createElement('tr'),rg=t0=>{const a=[];for(let pi=0;pi<NS;pi++)a.push(sim.out[(pi*HD+t0)*sim.k+j]);a.sort((x,y)=>x-y);return[qtl(a,.05),qtl(a,.95)]};
-  const fr=(t0)=>{if(!pr)return'–';const [lo,hi]=rg(t0);return nf(pr.v*(1+lo))+' – '+nf(pr.v*(1+hi))+' ('+pct(lo*100,0)+' / '+pct(hi*100,0)+')'};
-  const cr=m.curve?carryRange(r,HD):null,s=S(r);
-  for(const [v,n] of [[nm(r)],[pr?nf(pr.v)+' '+m.unit:'–',1],[fr(9),1],[fr(20),1],[nf(g.volNow,0)+'% / '+nf(g.vol1y,0)+'%',1],[cr&&s.carry!=null?pct(s.carry)+' → '+pct(cr[0])+' … '+pct(cr[1]):'–',1]]){const c=document.createElement('td');c.textContent=v;if(n)c.className='n';tr.append(c)}
-  tb.append(tr)});
- prNotes(mc5)}
+ const td=(tr,v,n)=>{const c=document.createElement('td');if(n)c.className='n';if(v instanceof Node)c.append(v);else c.textContent=v;tr.append(c);return c};
+ const BT=FX.backtest&&FX.backtest.items||{};
+ // price ranges
+ sim.codes.forEach((r,j)=>{const g=FX.price[r],pr=lastPrice(r),m=D.meta[r],tr=document.createElement('tr');
+  const fr=t0=>{if(!pr)return'–';const [lo,hi]=colQ(sim.L,k,j,t0,[.05,.95]).map(Math.expm1);return nf(pr.v*(1+lo))+' – '+nf(pr.v*(1+hi))+' ('+pct(lo*100,0)+' / '+pct(hi*100,0)+')'};
+  const bt=BT[r]&&BT[r]['21'];
+  td(tr,nm(r));td(tr,pr?nf(pr.v)+' '+m.unit:'–',1);td(tr,fr(9),1);td(tr,fr(20),1);td(tr,nf(g.vol_now,0)+'% / '+nf(g.vol_1y,0)+'%',1);td(tr,bt?nf(bt.miss_pct,0)+'% ('+bt.n+')':'–',1);tb.append(tr)});
+ // curve outlook: carry ranges, next hedge roll, bad combinations
+ const comb=[];
+ sim.codes.forEach((r,j)=>{const ci=sim.CI[j];if(!ci)return;const s=S(r),c=FX.curve[r],tr=document.createElement('tr');
+  const cq=hz=>{const [a,b,m]=colQ(sim.CR[hz],k,j,null,[.05,.95,.5]);return pct(m)+' ('+pct(a)+' … '+pct(b)+')'};
+  const basisNote=c.carry_basis==='spread12'?' ¹':'';
+  const noisy=c.s_med&&c.s_now>2*c.s_med;const nmC=td(tr,nm(r));if(noisy){const w=document.createElement('span');w.className='why';w.textContent=t('fcNoisy');nmC.append(w)}
+  td(tr,(s.carry!=null?pct(s.carry):'–')+basisNote,1);td(tr,cq(10),1);td(tr,cq(21),1);
+  let roll='–';if(ci.rollT>=0){const [a,b,m]=colQ(sim.Y2R,k,j,null,[.05,.95,.5]).map(v=>Math.expm1(v)*100);roll=new Date(sim.days[ci.rollT]).toLocaleDateString(loc(),{day:'numeric',month:'short',timeZone:'UTC'})+': '+pct(m,2)+' ('+pct(a,2)+' … '+pct(b,2)+')'}
+  td(tr,roll,1);
+  // bad combination at 1 month: price against the hedges beyond its 84th percentile AND carry against the client
+  let bad='–';if(Math.abs(p)>=.1&&h>0){const lastL=new Float64Array(NS),cr=sim.CR[21];for(let pi=0;pi<NS;pi++)lastL[pi]=sim.L[(pi*HD+HD-1)*k+j]*(p>0?1:-1);
+   const thr=qtl(Float64Array.from(lastL).sort(),.84),cAdv=pi=>p>0?cr[pi*k+j]< -band():cr[pi*k+j]>hurdle();let nP=0,nC=0,nJ=0;
+   for(let pi=0;pi<NS;pi++){const a=lastL[pi]>thr,b=cAdv(pi);nP+=a;nC+=b;nJ+=a&&b}const pj=nJ/NS*100,pi0=nP*nC/NS/NS*100;bad=nf(pj,0)+'% ('+nf(pi0,0)+'%)';comb.push([r,pj,pi0])}
+  td(tr,bad,1);cb.append(tr)});
+ $('fcCurveWrap').hidden=!cb.children.length;
+ prCheck(sim);prNotes(mc5,comb)}
+
+// ---------- model check (backtest) ----------
+function prCheck(sim){const el=$('fcCheck');const b=FX&&FX.backtest;if(!b){el.innerHTML='';return}
+ const g=b.pooled&&b.pooled.garch,c=b.pooled&&b.pooled.const,cv=b.curve;const li=[];
+ if(g)li.push(t('ck.price',{n:nf(g['21'].n,0),y:b.start.slice(0,4),m2:nf(g['10'].miss_pct,1),m1:nf(g['21'].miss_pct,1),tc:nf((g['21'].turbulent||{}).miss_pct,0),cc:nf((g['21'].calm||{}).miss_pct,0)}));
+ if(c)li.push(t('ck.const',{tc:nf((c['21'].turbulent||{}).miss_pct,0),cc:nf((c['21'].calm||{}).miss_pct,0)}));
+ if(cv&&cv.eia&&cv.eia.CL)li.push(t('ck.curve',{cl:nf(cv.eia.CL.miss_pct,1),ng:nf(cv.eia.NG.miss_pct,1),d2:nf(cv.daily_pooled['10'].miss_pct,1),d1:nf(cv.daily_pooled['21'].miss_pct,1),f:(Object.values(cv.daily||{})[0]||{}).from||''}));
+ if(sim){const bad=sim.codes.filter(r=>b.items[r]&&b.items[r]['21']&&b.items[r]['21'].p_kupiec<.05).map(nm);if(bad.length)li.push(t('ck.weak',{c:bad.join(', ')}))}
+ li.push(t('ck.limits'));el.innerHTML='<ul>'+li.map(s=>'<li>'+mdi(s)+'</li>').join('')+'</ul><p class="small mute">'+esc(t('ck.when',{d:(b.generated||'').replace('T',' ')}))+'</p>'}
 
 // ---------- discussion points ----------
 let lastMc=null;
-function prNotes(mc5){if(mc5!==undefined)lastMc=mc5;const W=mixW(),p=PR.pos/100,h=PR.hedge/100,B=PR.book||0,q=[],has=r=>W.some(x=>x[0]===r),g=x=>PR.geo.includes(x);
+let lastComb=[];
+function prNotes(mc5,comb){if(mc5!==undefined)lastMc=mc5;if(comb)lastComb=comb;const W=mixW(),p=PR.pos/100,h=PR.hedge/100,B=PR.book||0,q=[],has=r=>W.some(x=>x[0]===r),g=x=>PR.geo.includes(x);
  const Q=(k,v)=>{let s=t('q.'+k);for(const x in v||{})s=s.replace('{'+x+'}',v[x]);return s};
  for(const [r] of W){const cv=clientCurve(r),s=S(r);if(cv.k&&cv.lv!=='low'){const rv=p>0&&s.roll1!=null&&s.roll1<s.carry?pct(s.carry)+(L==='nl'?'/jaar; eerstvolgende rol ':'/yr; next roll ')+pct(s.roll1):pct(s.carry);q.push([RANK[cv.lv],Q(cv.k,{c:nm(r),v:rv})])}}
  for(const [r] of W){const mm=clientMargin(r);if(mm.lv==='high'||mm.lv==='elevated')q.push([RANK[mm.lv],Q('margin',{c:nm(r),z:nf(mm.adv,1)})])}
  if(lastMc!=null&&lastMc<0&&B&&h>0&&Math.abs(p)>=.1)q.push([1.5,Q('mc',{m:nf(-lastMc,1),p:nf(-lastMc/B*100,0)})]);
+ for(const [r,pj,pi0] of lastComb)if(pj>=5&&pj>=1.5*pi0)q.push([1.2,Q(p>0?'combL':'combS',{c:nm(r),p:nf(pj,0),q:nf(pi0,0)})]);
  if(Math.abs(p)*(1-h)>=.25)q.push([1,Q('open',{p:nf(Math.abs(p)*(1-h)*100,0)})]);
  if(h<.5&&Math.abs(p)>=.1&&h>0)q.push([.5,Q('low',{h:PR.hedge})]);
  if(Math.abs(p)<.1)q.push([.5,Q('flat')]);
@@ -793,7 +838,7 @@ function drawProfile(){if(!D)return;if(!$('prMix').children.length&&PR.mix.lengt
 function render(relabel){i18n();if(!D)return;if(relabel)selects();header();notes();overview();if(TAB==='profile')drawProfile();else{drawP();drawC()}}
 const get=f=>fetch(f+'?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
 let first=true;
-function load(){Promise.all([get('data.json'),get('snapshot.json'),get('commentary.json'),get('analyst_note.json')]).then(([d,s,c,a])=>{
+function load(){Promise.all([get('data.json'),get('snapshot.json'),get('commentary.json'),get('analyst_note.json'),get('forecast.json')]).then(([d,s,c,a,fx])=>{FX=fx;
  if(!d){i18n();$('upd').textContent=t('loadErr',{e:'404'});return}D=d;SN=s;CM=c;AN=a;
  if(first){selects();bind();bindProfile();first=false;showTab(TAB)}render()})}
 i18n();load();setInterval(load,5*60*1000);

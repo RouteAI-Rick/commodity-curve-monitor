@@ -21,7 +21,9 @@ Open daarna http://localhost:8000. Het script werkt elk uur bij (om :05). Met de
 
 ## Tabblad Klantprofiel
 
-Op het tweede tabblad (`#profile`) beschrijft een relatiemanager een klant-archetype: commodity-mix, gemiddelde netto positie (−100% vooruit verkocht tot +100% voorraad), hedge ratio, omvang van het handelsboek en geografie. De pagina beoordeelt de curves van vandaag vanuit die klant, toont een bandbreedte van uitkomsten voor 2 weken en 1 maand (GARCH(1,1) met filtered historical simulation: cash margin op de hedges, resultaat op het niet-afgedekte deel, prijs van de mix) en stelt gesprekspunten voor. Profielen blijven in de browser; Exporteren/Importeren werkt met JSON. Zie `README.md` voor de methode.
+Op het tweede tabblad (`#profile`) beschrijft een relatiemanager een klant-archetype: commodity-mix, gemiddelde netto positie (−100% vooruit verkocht tot +100% voorraad), hedge ratio, omvang van het handelsboek en geografie. De pagina beoordeelt de curves van vandaag vanuit die klant, toont een bandbreedte van uitkomsten voor 2 weken en 1 maand (GARCH(1,1) met filtered historical simulation: cash margin op de hedges, resultaat op het niet-afgedekte deel, prijs van de mix) en stelt gesprekspunten voor. Profielen blijven in de browser; Exporteren/Importeren werkt met JSON.
+
+De modellen achter de bandbreedtes staan in `scripts/forecast.py`: GARCH(1,1) voor de prijs en een twee-factormodel (helling, kromming) voor de curve, samen gesimuleerd. Ze worden elk uur opnieuw geschat; de backtest draait wekelijks. Sinds december 2015 werd de 90%-bandbreedte voor de prijs 10,8% (2 weken) en 9,8% (1 maand) van de keren gemist, ook in onrustige periodes rond de 9%; een model met constante volatiliteit miste daar 16%. Zie `README.md` voor de details.
 
 ## Online via GitHub Pages
 
