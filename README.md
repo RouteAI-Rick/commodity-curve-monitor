@@ -33,6 +33,17 @@ In production this would move to licensed data (Bloomberg, LSEG or exchange APIs
 - **Price history**: roll-adjusted from the contract data (about a year, growing) and Yahoo's unadjusted continuous series since 2000, including negative prices (WTI −37.63 on 20 April 2020).
 - Stale quotes (unchanged for 3 sessions) are left out.
 
+## Client profile tab
+
+The second tab (`#profile`) lets a relationship manager describe a client archetype and read the market from that client's side:
+
+- **Inputs**: commodity mix (weights scaled to 100%), average net position from −100% (sold forward, not yet bought) to +100% (holds stock), hedge ratio, trade-book size in EUR m, and geography. Four archetypes to start from. Profiles are stored in the browser (localStorage); Export/Import moves them as JSON.
+- **Curve for this client**: long stock with short hedges is scored as in the monitor. Short physical with long hedges: contango is the roll cost (elevated above the cost of carry, high above twice that) and backwardation signals a tight market for covering forward sales (elevated below −band, high below −cost of carry). Between −10% and +10% the book counts as flat. Margin pressure looks at the 5-day move against the hedges (up for short hedges, down for long hedges).
+- **Range of outcomes** (2 weeks = 10, 1 month = 21 trading days): GARCH(1,1) with variance targeting per commodity on ~5 years of daily front-contract returns (roll-adjusted where available; roll jumps in the older unadjusted series capped at 5 robust σ), then filtered historical simulation: 2,000 paths drawing whole days of standardised residuals, which keeps fat tails and cross-commodity correlation. No drift. Shown as cash variation margin on the hedges, P&L on the unhedged part, and the price of the mix. Carry range: AR(1) on the daily carry series. FX and physical basis are not modelled.
+- **Discussion points**: rule-based questions from the profile and today's market, plus geography notes on benchmarks and basis.
+
+Everything runs in the browser from the existing JSON files; no change to the hourly pipeline.
+
 ## Run locally
 
 ```bash

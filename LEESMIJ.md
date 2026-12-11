@@ -19,6 +19,10 @@ Open daarna http://localhost:8000. Het script werkt elk uur bij (om :05). Met de
 4. `analyze.py` schrijft per commodity een korte beoordeling met carry-risico en margin-druk, in het Engels en Nederlands.
 5. Elke werkdag om 07:37 schrijft Claude een analistennotitie (`site/analyst_note.json`), zie `docs/analyst_task.md`.
 
+## Tabblad Klantprofiel
+
+Op het tweede tabblad (`#profile`) beschrijft een relatiemanager een klant-archetype: commodity-mix, gemiddelde netto positie (−100% vooruit verkocht tot +100% voorraad), hedge ratio, omvang van het handelsboek en geografie. De pagina beoordeelt de curves van vandaag vanuit die klant, toont een bandbreedte van uitkomsten voor 2 weken en 1 maand (GARCH(1,1) met filtered historical simulation: cash margin op de hedges, resultaat op het niet-afgedekte deel, prijs van de mix) en stelt gesprekspunten voor. Profielen blijven in de browser; Exporteren/Importeren werkt met JSON. Zie `README.md` voor de methode.
+
 ## Online via GitHub Pages
 
 De site staat op https://routeai-rick.github.io/commodity-curve-monitor/. De workflow haalt elk uur nieuwe prijzen op en zet de site online via GitHub Pages (Settings → Pages → Source: GitHub Actions). Voor een publieke repository is dat gratis en zonder limiet op het aantal deploys. Netlify wordt niet meer gebruikt, omdat elke deploy daar credits kost.

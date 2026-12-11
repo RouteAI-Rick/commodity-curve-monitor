@@ -72,6 +72,27 @@ dialog::backdrop{background:rgba(0,0,30,.55)}
 dialog h3{margin:0 0 6.4px;color:var(--brand);font-size:14.4px;padding-right:28.8px}dialog p{font-size:12px;margin:0 0 8px}dialog ul{padding-left:16px;margin:0 0 8px}dialog li{margin-bottom:4.8px}
 dialog .x{position:absolute;top:9.6px;right:9.6px;width:28.8px;height:28.8px;min-height:0;padding:0;border-radius:50%;cursor:pointer;font-size:16px;line-height:1}
 @media(max-width:480px){body{font-size:14px}table{font-size:10.4px}}
+.tabs{background:var(--panel);border-bottom:1px solid var(--line);padding:0 max(2.4vw,16px)}
+.tabs .wrap{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{border:0;border-radius:0;background:none;min-height:38px;padding:6px 14px;font-weight:700;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--brand);border-bottom-color:var(--accent)}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12.8px;align-items:start;margin-top:8px}
+@media(max-width:760px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.pgrid .card label{margin-bottom:8px}.pgrid .card label input{width:100%}
+input[type=range]{border:0;padding:0;min-height:24px;width:100%;accent-color:var(--brand);background:none}
+.sl{margin:6px 0 10px}.sl .top2{display:flex;justify-content:space-between;align-items:baseline;font-size:10.4px;color:var(--mute)}.sl .top2 b{font-size:13.6px;color:var(--ink)}
+.sl .ends{display:flex;justify-content:space-between;font-size:10px;color:var(--mute)}
+.mix td{padding:3px 4px;border:0}.mix select{width:100%}.mix input{width:64px}.mix td:nth-child(2){white-space:nowrap}.mix .x{min-height:28px;width:28px;padding:0;border-radius:50%;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border-radius:999px;cursor:pointer;padding:3px 10px;min-height:26px}
+.chips button[aria-pressed=true]{background:var(--brand);color:var(--bg);border-color:var(--brand);font-weight:700}
+.btnrow{display:flex;flex-wrap:wrap;gap:6px;align-items:end}.btnrow button{cursor:pointer}
+.ptiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:9.6px;overflow:hidden;margin:8px 0 12px}
+.ptiles div{background:var(--bg);padding:7px 10px}.ptiles b{display:block;font-size:15px;white-space:nowrap}.ptiles>div>span{font-size:10.4px;color:var(--mute)}.ptiles .badge{font-size:12px;padding:2px 9px}
+.stance{font-size:12.5px;margin:4px 0 0}
+.why{font-size:10.4px;color:var(--mute);display:block;white-space:normal;max-width:34ch}
+.qlist li{margin-bottom:6px}
+.disc{font-size:10.4px;color:var(--mute);margin-top:10px;max-width:none}
+@media print{.tabs,.tog,#prCtl,#prAdd,.mix .x,.help{display:none!important}#tab-market{display:none!important}.band{padding:8px 0}.fig{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -84,6 +105,8 @@ dialog .x{position:absolute;top:9.6px;right:9.6px;width:28.8px;height:28.8px;min
 <p class="mute" id="upd" data-t="loading"></p>
 <div class="tiles" id="tiles"></div>
 </div></header>
+<nav class="tabs"><div class="wrap" role="tablist"><button type="button" role="tab" data-tab="market" data-t="tabMarket"></button><button type="button" role="tab" data-tab="profile" data-t="tabProfile"></button></div></nav>
+<div id="tab-market">
 
 <section class="band"><div class="wrap">
 <h2 data-t="assessTitle"></h2>
@@ -128,6 +151,72 @@ dialog .x{position:absolute;top:9.6px;right:9.6px;width:28.8px;height:28.8px;min
 </div>
 <p class="small mute" style="margin-top:20px" data-t="method"></p>
 </div></section>
+
+</div>
+<div id="tab-profile" hidden>
+<section class="band"><div class="wrap">
+<h2><span data-t="prTitle"></span><span data-h="prIntro"></span></h2>
+<p class="mute" data-t="prSub"></p>
+<div class="btnrow" id="prCtl">
+<label><span data-t="prSaved"></span><select id="prSaved"></select></label>
+<label><span data-t="prPreset"></span><select id="prPreset"></select></label>
+<button type="button" id="prSave" data-t="prSaveB"></button>
+<button type="button" id="prDel" data-t="prDelB"></button>
+<button type="button" id="prExp" data-t="prExpB"></button>
+<button type="button" id="prImpB" data-t="prImpB"></button><input type="file" id="prImp" accept="application/json,.json" hidden>
+<button type="button" id="prPrint" data-t="prPrintB"></button>
+<span class="small mute" id="prMsg" role="status"></span>
+</div>
+<div class="pgrid">
+<div class="card">
+<h3><span data-t="prWho"></span></h3>
+<label><span data-t="prName"></span><input type="text" id="prName" maxlength="80"></label>
+<label><span><span data-t="prBook"></span><span data-h="prBook"></span></span><input type="number" id="prBook" min="0" step="5"></label>
+<div class="sl"><div class="top2"><span><span data-t="prPos"></span><span data-h="prPos"></span></span><b id="prPosV"></b></div>
+<input type="range" id="prPos" min="-100" max="100" step="5" aria-labelledby="prPosV">
+<div class="ends"><span data-t="prShort"></span><span data-t="prFlatE"></span><span data-t="prLong"></span></div></div>
+<div class="sl"><div class="top2"><span><span data-t="prHedge"></span><span data-h="prHedge"></span></span><b id="prHedgeV"></b></div>
+<input type="range" id="prHedge" min="0" max="100" step="5" aria-labelledby="prHedgeV">
+<div class="ends"><span>0%</span><span>100%</span></div></div>
+<p class="stance" id="prStance"></p>
+</div>
+<div class="card">
+<h3><span data-t="prMixT"></span><span data-h="prMix"></span></h3>
+<table class="mix"><tbody id="prMix"></tbody></table>
+<div class="btnrow" style="margin-top:6px"><button type="button" id="prAdd" data-t="prAddB"></button><span class="small mute" id="prSum"></span></div>
+<h3 style="margin-top:14px"><span data-t="prGeoT"></span><span data-h="prGeo"></span></h3>
+<div class="chips" id="prGeo"></div>
+</div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2><span data-t="prNowT"></span><span data-h="prCurve"></span></h2>
+<p class="mute" id="prNowSub"></p>
+<div class="ptiles" id="prTiles"></div>
+<div class="scroll"><table><thead><tr><th data-t="thCom"></th><th class="n" data-t="prThW"></th><th class="n" data-t="thLast"></th><th class="n" data-t="thCarry"></th><th data-t="prThCurve"></th><th class="n" data-t="prThRoll"></th><th data-t="prThMargin"></th></tr></thead><tbody id="prTab"></tbody></table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2><span data-t="fcT"></span><span data-h="prFc"></span></h2>
+<p class="mute" data-t="fcSub"></p>
+<div class="ctl"><div class="seg" id="fcMetric"></div></div>
+<div class="fig"><div id="fcChart"></div></div>
+<div class="stats" id="fcStats"></div>
+<h3 class="sub" style="margin-top:14px" data-t="fcPerT"></h3>
+<div class="scroll"><table><thead><tr><th data-t="thCom"></th><th class="n" data-t="fcNow"></th><th class="n" data-t="fc2w"></th><th class="n" data-t="fc1m"></th><th class="n" data-t="fcVol"></th><th class="n" data-t="fcCarry"></th></tr></thead><tbody id="fcTab"></tbody></table></div>
+<p class="small mute" style="margin-top:10px" data-t="fcMethod"></p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2 data-t="qT"></h2>
+<div class="half">
+<div class="card"><h3 data-t="qClient"></h3><ul class="qlist" id="prQ"></ul></div>
+<div class="card"><h3 data-t="qGeo"></h3><ul class="qlist" id="prGeoN"></ul></div>
+</div>
+<p class="disc" data-t="prDisc"></p>
+</div></section>
+</div>
 
 <dialog id="help" aria-labelledby="helpT"><button type="button" class="x" id="helpX" aria-label="Close">×</button><h3 id="helpT"></h3><div id="helpB"></div></dialog>
 
@@ -400,12 +489,313 @@ function bind(){$('pSel').onchange=()=>{P.r=$('pSel').value;setRange(P.range)};$
  $('cBand').value=D.band;$('cBand').oninput=()=>{overview();drawC()}}
 document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem('ccm-lang',L)}catch(e){}render(true)});
 document.querySelectorAll('#theme button').forEach(b=>b.onclick=()=>{document.documentElement.dataset.theme=b.dataset.m;try{localStorage.setItem('ccm-theme',b.dataset.m)}catch(e){}render()});
-function render(relabel){i18n();if(!D)return;if(relabel)selects();header();notes();overview();drawP();drawC()}
+// ===================== Client profile tab =====================
+// A relationship manager describes a client archetype (commodity mix, average net position, hedge ratio, geography).
+// The tab reads today's curves from that client's side and gives a statistical range of outcomes for 2 weeks and 1 month.
+Object.assign(T.en,{tabMarket:'Market monitor',tabProfile:'Client profile',
+prTitle:'Client transaction profile',prSub:'Describe how a client trades: what, in which direction and how much is hedged. The page then reads today\'s curves from that client\'s side and shows a range of outcomes for the next 2 weeks and 1 month. Profiles are kept in this browser only; use Export to share one.',
+prSaved:'Saved profiles',prPreset:'Start from archetype',prSaveB:'Save',prDelB:'Delete',prExpB:'Export',prImpB:'Import',prPrintB:'Print / PDF',prNew:'— new —',prCustom:'— choose —',
+prSavedMsg:'Saved “{n}” in this browser.',prDelMsg:'Deleted “{n}”.',prImpMsg:'Imported {n} profile(s).',prImpErr:'Could not read that file.',prNeedName:'Give the client a name first.',
+prWho:'Client',prName:'Client or archetype name',prBook:'Average trade book (EUR m)',prPos:'Average net position',prHedge:'Hedge ratio',prShort:'Short (sold forward)',prFlatE:'Flat',prLong:'Long (holds stock)',
+prMixT:'Commodities traded',prAddB:'+ Add commodity',prSum:'Weights total {s}% · scaled to 100%',prW:'% of book',prGeoT:'Geography (origin and destination)',
+geo:{eu:'Europe',na:'North America',sa:'South America',bs:'Black Sea / CIS',af:'Africa',me:'Middle East',ap:'Asia-Pacific'},
+preset:{grain:'Grain merchant (long stock, short hedges)',oilprod:'Oil products distributor (sold forward, long hedges)',softs:'Softs origin trader (coffee, cocoa)',energy:'Crude and gas marketer (mostly back-to-back)'},
+stLong:'<b>Net long physical</b> ({p}% of the book), hedged with <b>short futures</b> ({h}%). Hurt by backwardation (rolls cost money) and by <b>rising</b> prices (margin calls on the hedges).',
+stShort:'<b>Net short physical</b> ({p}% of the book sold forward but not yet bought), hedged with <b>long futures</b> ({h}%). Hurt by steep contango (rolling long hedges costs money), by tight markets (physical cover gets expensive) and by <b>falling</b> prices (margin calls on the hedges).',
+stFlat:'<b>Roughly flat</b>: mostly back-to-back trading. Curve and margin risk come from timing gaps between purchases and sales, not from a standing position.',
+stNoHedge:' With no hedges, the whole position carries outright price risk.',
+prNowT:'Today\'s curves from this client\'s side',prNowSub:'Same data as the market monitor, but scored for this client\'s direction. Click a row to open the commodity in the market monitor.',
+prThW:'Weight',prThCurve:'Curve for this client',prThRoll:'Roll result %/yr',prThMargin:'Margin on hedges',
+tCarry:'Weighted carry',tRoll:'Roll result on hedges, % of book/yr',tCurve:'Curve effect',tMargin:'Margin pressure',tOpen:'Unhedged price exposure',tMc:'Margin need, 1 month (95%)',
+cv:{long:{high:'Backwardation: every roll of the short hedge costs money.',elevated:'Contango below the {h}%/yr cost of carry: holding stock does not pay.',low:'Curve pays for storage and financing.'},
+ short:{high:'Steep contango: rolling the long hedge costs more than {x}%/yr.',elevated:'Contango: rolling the long hedge costs money.',low:'Curve near flat: little roll cost or squeeze risk.',sqHigh:'Strong backwardation: tight market, covering forward sales may get expensive.',sqEl:'Backwardation: watch the cost of physical cover.'},
+ flat:'Back-to-back: curve matters only for timing gaps.',na:'No curve data (price only).'},
+mg:{none:'No hedge',z:'{z} σ {dir} in 5 days',up:'up',down:'down'},
+fcT:'Range of outcomes: next 2 weeks and 1 month',fcSub:'Statistical ranges, not a forecast of direction. Bands show the middle 50% and 90% of 2,000 simulated paths.',
+fcm:{margin:'Cash margin on hedges',open:'Unhedged P&L',index:'Price of the mix'},fcUnitM:'EUR m',fcUnitP:'% change',
+fcPerT:'Price ranges per commodity (front contract, 90% range)',fcNow:'Now',fc2w:'2 weeks',fc1m:'1 month',fcVol:'Volatility now / 1y avg',fcCarry:'Carry now → 1 month (90%)',
+fcS:{p5:'Worst 5% · {h}',p50:'Median · {h}',p95:'Best 5% · {h}'},fcH2:'2 weeks',fcH1:'1 month',fcNone:'Add at least one commodity with price history.',fcDays:'trading days ahead',
+fcMethod:'Method: per commodity a GARCH(1,1) volatility model is fitted on about five years of daily returns of the front contract (roll-adjusted where contract data exists, roll jumps in the older unadjusted series capped at 5 robust σ). Paths are simulated by drawing whole days of standardised residuals from history (filtered historical simulation), which keeps fat tails and the correlation between commodities. No drift is assumed. Carry range: AR(1) model on the daily carry series. Cash margin assumes the hedges sit in futures with daily variation margin; the matching gain or loss on the physical stock is only realised on sale. FX and basis (physical vs futures) are not modelled.',
+qT:'Discussion points for the client meeting',qClient:'Questions to raise',qGeo:'Geography and basis',
+q:{longHigh:'**{c}** is in backwardation (carry {v}/yr). How are the rolls of the short hedges funded, and is stock being run down?',longEl:'**{c}** carry ({v}/yr) is below the cost of carry. Does the client still earn on storage, or is stock held for sales commitments?',
+ shortHigh:'**{c}** is in steep contango ({v}/yr). Do the forward sales contracts pass on the roll cost of the long hedges, or are hedges placed in the delivery month?',shortEl:'**{c}** contango ({v}/yr) makes rolling long hedges cost money. Which contract months are the hedges in?',
+ sqHigh:'**{c}** is strongly backwardated ({v}/yr). Can the client source physical to cover forward sales, and what are origin premiums doing?',sqEl:'**{c}** is backwardated ({v}/yr). Any difficulty covering short physical positions?',
+ margin:'**{c}** moved {z} σ against the hedges in 5 days. Have margin calls been paid from the facility, and how much headroom is left?',
+ mc:'In the worst 5% of simulated months the hedges need about **EUR {m} m** of cash margin ({p}% of the book). Compare with the undrawn facility.',
+ open:'About **{p}%** of the book is unhedged. What are the client\'s limits for open positions, and who signs off?',low:'Hedge ratio is {h}%. Is that policy, or a temporary choice?',
+ flat:'The book is close to flat. Where do timing gaps between purchases and sales open up (shipping, quality, delivery windows)?',
+ season:'Seasonal steps in the curve ({k}). Does the client roll hedges across the old/new-crop or grade change, or close positions before?',none:'No specific points from today\'s market. Use the general questions on hedge policy and facility headroom.'},
+g:{brent:'WTI hedges for a book outside the Americas: Brent is the usual benchmark there, so a WTI hedge leaves location basis risk.',wti:'Brent hedges for a North American book: WTI is the local benchmark.',
+ gas:'Henry Hub does not price European or Asian gas. TTF (Europe) or JKM (Asia) is the relevant hub; TTF has no curve on this site yet.',ttf:'TTF is shown as a price only (no curve data): carry and roll effects are not scored.',
+ grain:'Grain and oilseed origins outside the US (Brazil, Argentina, Black Sea, EU) trade at a basis to CBOT (FOB premiums). That basis can move independently of the futures and is not modelled.',
+ matif:'European wheat is usually hedged on Euronext milling wheat (MATIF), not CBOT. Consider the spread between the two.',cocoa:'West African and European cocoa is usually priced on ICE London; this site uses ICE New York. Watch the London–New York spread and the GBP.',
+ coffee:'Arabica origin differentials (Brazil vs Colombia/Central America) can move far from the ICE contract, especially in tight years.',fx:'Futures are in USD (TTF in EUR). For a EUR-reporting client, FX moves add to the outcomes shown here.',
+ none:'No geography chosen. Add origin and destination regions to see basis notes.'},
+prDisc:'Pilot tool for preparing client discussions. Indicative public data (Yahoo Finance), simplified client model; not credit advice and not a forecast of prices.'});
+
+Object.assign(T.nl,{tabMarket:'Marktmonitor',tabProfile:'Klantprofiel',
+prTitle:'Transactieprofiel van de klant',prSub:'Beschrijf hoe een klant handelt: wat, in welke richting en hoeveel is afgedekt. De pagina leest dan de curves van vandaag vanuit die klant en toont een bandbreedte van uitkomsten voor de komende 2 weken en 1 maand. Profielen blijven alleen in deze browser; deel ze met Exporteren.',
+prSaved:'Opgeslagen profielen',prPreset:'Start vanuit archetype',prSaveB:'Opslaan',prDelB:'Verwijderen',prExpB:'Exporteren',prImpB:'Importeren',prPrintB:'Afdrukken / PDF',prNew:'— nieuw —',prCustom:'— kies —',
+prSavedMsg:'“{n}” opgeslagen in deze browser.',prDelMsg:'“{n}” verwijderd.',prImpMsg:'{n} profiel(en) geïmporteerd.',prImpErr:'Dit bestand kon niet worden gelezen.',prNeedName:'Geef de klant eerst een naam.',
+prWho:'Klant',prName:'Naam klant of archetype',prBook:'Gemiddeld handelsboek (EUR mln)',prPos:'Gemiddelde netto positie',prHedge:'Hedge ratio',prShort:'Short (vooruit verkocht)',prFlatE:'Vlak',prLong:'Long (houdt voorraad)',
+prMixT:'Verhandelde commodities',prAddB:'+ Commodity toevoegen',prSum:'Gewichten samen {s}% · geschaald naar 100%',prW:'% van boek',prGeoT:'Geografie (herkomst en bestemming)',
+geo:{eu:'Europa',na:'Noord-Amerika',sa:'Zuid-Amerika',bs:'Zwarte Zee / GOS',af:'Afrika',me:'Midden-Oosten',ap:'Azië-Pacific'},
+preset:{grain:'Graanhandelaar (long voorraad, short hedges)',oilprod:'Distributeur olieproducten (vooruit verkocht, long hedges)',softs:'Softs-handelaar aan de bron (koffie, cacao)',energy:'Ruwe olie en gas (vooral back-to-back)'},
+stLong:'<b>Netto long fysiek</b> ({p}% van het boek), afgedekt met <b>short futures</b> ({h}%). Last van backwardation (rollen kost geld) en van <b>stijgende</b> prijzen (margin calls op de hedges).',
+stShort:'<b>Netto short fysiek</b> ({p}% van het boek vooruit verkocht maar nog niet ingekocht), afgedekt met <b>long futures</b> ({h}%). Last van steile contango (rollen van long hedges kost geld), van krappe markten (fysieke dekking wordt duur) en van <b>dalende</b> prijzen (margin calls op de hedges).',
+stFlat:'<b>Ongeveer vlak</b>: vooral back-to-back handel. Curve- en marginrisico komen uit tijdsverschillen tussen inkoop en verkoop, niet uit een vaste positie.',
+stNoHedge:' Zonder hedges loopt de hele positie direct prijsrisico.',
+prNowT:'De curves van vandaag vanuit deze klant',prNowSub:'Dezelfde data als de marktmonitor, maar beoordeeld voor de richting van deze klant. Klik op een rij om de commodity in de marktmonitor te openen.',
+prThW:'Gewicht',prThCurve:'Curve voor deze klant',prThRoll:'Rolresultaat %/jaar',prThMargin:'Margin op hedges',
+tCarry:'Gewogen carry',tRoll:'Rolresultaat op hedges, % van boek/jaar',tCurve:'Curve-effect',tMargin:'Margin-druk',tOpen:'Niet-afgedekt prijsrisico',tMc:'Marginbehoefte 1 maand (95%)',
+cv:{long:{high:'Backwardation: elke rol van de short hedge kost geld.',elevated:'Contango onder {h}%/jaar aan kosten: voorraad aanhouden loont niet.',low:'Curve betaalt opslag en financiering.'},
+ short:{high:'Steile contango: rollen van de long hedge kost meer dan {x}%/jaar.',elevated:'Contango: rollen van de long hedge kost geld.',low:'Curve bijna vlak: weinig rolkosten of krapterisico.',sqHigh:'Sterke backwardation: krappe markt, dekken van vooruitverkopen kan duur worden.',sqEl:'Backwardation: let op de kosten van fysieke dekking.'},
+ flat:'Back-to-back: de curve telt alleen bij tijdsverschillen.',na:'Geen curvedata (alleen prijs).'},
+mg:{none:'Geen hedge',z:'{z} σ {dir} in 5 dagen',up:'omhoog',down:'omlaag'},
+fcT:'Bandbreedte van uitkomsten: komende 2 weken en 1 maand',fcSub:'Statistische bandbreedtes, geen voorspelling van de richting. De banden tonen de middelste 50% en 90% van 2.000 gesimuleerde paden.',
+fcm:{margin:'Cash margin op hedges',open:'Resultaat niet-afgedekt deel',index:'Prijs van de mix'},fcUnitM:'EUR mln',fcUnitP:'% verandering',
+fcPerT:'Prijsbandbreedte per commodity (front-contract, 90%)',fcNow:'Nu',fc2w:'2 weken',fc1m:'1 maand',fcVol:'Volatiliteit nu / gem. 1 jaar',fcCarry:'Carry nu → 1 maand (90%)',
+fcS:{p5:'Slechtste 5% · {h}',p50:'Mediaan · {h}',p95:'Beste 5% · {h}'},fcH2:'2 weken',fcH1:'1 maand',fcNone:'Voeg minstens één commodity met prijshistorie toe.',fcDays:'handelsdagen vooruit',
+fcMethod:'Methode: per commodity wordt een GARCH(1,1)-volatiliteitsmodel geschat op ongeveer vijf jaar dagrendementen van het front-contract (rolgecorrigeerd waar contractdata is; rolsprongen in de oudere ongecorrigeerde reeks afgekapt op 5 robuuste σ). Paden worden gesimuleerd door hele dagen gestandaardiseerde residuen uit de historie te trekken (filtered historical simulation); zo blijven dikke staarten en de correlatie tussen commodities behouden. Er wordt geen trend aangenomen. Carry-bandbreedte: AR(1)-model op de dagelijkse carry. Cash margin gaat uit van hedges in futures met dagelijkse variation margin; de tegenhangende winst of het verlies op de fysieke voorraad wordt pas bij verkoop gerealiseerd. Valuta en basis (fysiek tegenover futures) zijn niet gemodelleerd.',
+qT:'Gesprekspunten voor het klantgesprek',qClient:'Vragen om te stellen',qGeo:'Geografie en basis',
+q:{longHigh:'**{c}** staat in backwardation (carry {v}/jaar). Hoe worden de rollen van de short hedges gefinancierd, en wordt de voorraad afgebouwd?',longEl:'De carry in **{c}** ({v}/jaar) ligt onder de kosten van aanhouden. Verdient de klant nog aan opslag, of wordt voorraad aangehouden voor verkoopverplichtingen?',
+ shortHigh:'**{c}** staat in steile contango ({v}/jaar). Rekenen de vooruitverkopen de rolkosten van de long hedges door, of liggen de hedges in de leveringsmaand?',shortEl:'De contango in **{c}** ({v}/jaar) maakt het rollen van long hedges duur. In welke contractmaanden liggen de hedges?',
+ sqHigh:'**{c}** staat in sterke backwardation ({v}/jaar). Kan de klant fysiek inkopen om vooruitverkopen te dekken, en wat doen de premies aan de bron?',sqEl:'**{c}** staat in backwardation ({v}/jaar). Problemen met het dekken van short fysieke posities?',
+ margin:'**{c}** bewoog in 5 dagen {z} σ tegen de hedges in. Zijn margin calls uit de faciliteit betaald, en hoeveel ruimte is er nog?',
+ mc:'In de slechtste 5% van de gesimuleerde maanden vragen de hedges ongeveer **EUR {m} mln** aan cash margin ({p}% van het boek). Vergelijk met de onbenutte faciliteit.',
+ open:'Ongeveer **{p}%** van het boek is niet afgedekt. Wat zijn de limieten voor open posities, en wie keurt ze goed?',low:'De hedge ratio is {h}%. Is dat beleid of een tijdelijke keuze?',
+ flat:'Het boek is bijna vlak. Waar ontstaan tijdsverschillen tussen inkoop en verkoop (verscheping, kwaliteit, leveringsperiodes)?',
+ season:'Seizoensstappen in de curve ({k}). Rolt de klant hedges over de overgang oude/nieuwe oogst of kwaliteit heen, of worden posities eerder gesloten?',none:'Geen specifieke punten uit de markt van vandaag. Gebruik de algemene vragen over hedgebeleid en ruimte in de faciliteit.'},
+g:{brent:'WTI-hedges voor een boek buiten Amerika: daar is Brent de gangbare benchmark, dus een WTI-hedge laat locatiebasisrisico open.',wti:'Brent-hedges voor een Noord-Amerikaans boek: WTI is daar de lokale benchmark.',
+ gas:'Henry Hub prijst geen Europees of Aziatisch gas. TTF (Europa) of JKM (Azië) is de relevante hub; TTF heeft op deze site nog geen curve.',ttf:'TTF staat er alleen als prijs (geen curvedata): carry- en roleffecten worden niet beoordeeld.',
+ grain:'Granen en oliezaden van buiten de VS (Brazilië, Argentinië, Zwarte Zee, EU) handelen tegen een basis ten opzichte van CBOT (FOB-premies). Die basis kan los van de futures bewegen en is niet gemodelleerd.',
+ matif:'Europese tarwe wordt meestal afgedekt op Euronext-baktarwe (MATIF), niet op CBOT. Let op de spread tussen beide.',cocoa:'West-Afrikaanse en Europese cacao wordt meestal geprijsd op ICE Londen; deze site gebruikt ICE New York. Let op de spread Londen–New York en het pond.',
+ coffee:'Herkomstdifferentiëlen voor arabica (Brazilië tegenover Colombia/Centraal-Amerika) kunnen ver van het ICE-contract afwijken, vooral in krappe jaren.',fx:'Futures zijn in USD (TTF in EUR). Voor een klant die in EUR rapporteert komen valutabewegingen bovenop de uitkomsten hier.',
+ none:'Geen geografie gekozen. Voeg herkomst- en bestemmingsregio\'s toe voor basisnotities.'},
+prDisc:'Pilot voor het voorbereiden van klantgesprekken. Indicatieve openbare data (Yahoo Finance), vereenvoudigd klantmodel; geen kredietadvies en geen prijsvoorspelling.'});
+
+Object.assign(H.en,{
+prIntro:['Client transaction profile','A simple model of how a client trades, for preparing a conversation:\n- **Commodity mix**: what the client trades, as a share of revenue or exposure.\n- **Average net position**: from fully **short** (sold forward, not yet bought) to fully **long** (holds stock), as a share of the book.\n- **Hedge ratio**: how much of that net position is hedged with futures. A long client hedges with short futures; a short client with long futures.\n- **Geography**: where the client buys and sells. Used for notes on basis risk.\n\nThe same market data is then read from the client\'s side: a curve that hurts a stockholder can help a forward seller, and the other way round.'],
+prBook:['Trade book','The average size of the client\'s trade book (exposure or inventory plus open forward positions), in EUR million. Used only to turn percentages into amounts in the range of outcomes. FX is ignored.'],
+prPos:['Average net position','Where the client usually sits, as a share of the book:\n- **+100%**: everything bought and held as stock, not yet sold.\n- **0%**: back-to-back, purchases matched by sales.\n- **−100%**: everything sold forward, not yet bought.\n\nPhysical traders are rarely at the extremes; most sit between +20% and +80% (stockholders) or −20% and −60% (forward sellers).'],
+prHedge:['Hedge ratio','The share of the net position that is hedged with exchange futures. The rest is open price risk. Hedges in futures bring daily **variation margin** in cash; that is where the liquidity need in the range of outcomes comes from.'],
+prMix:['Commodity mix','Add the commodities the client trades with their share of revenue or exposure. Weights are scaled to 100%, so rough numbers are fine. TTF has a price but no curve on this site.'],
+prGeo:['Geography','The regions where the client sources and sells. The page uses them for notes on benchmark choice and basis risk (e.g. WTI hedges for a European book, CBOT hedges for Brazilian soybeans). They do not change the numbers.'],
+prCurve:['Curve for this client','The same curve can help one client and hurt another:\n- **Long stock, short hedges**: carry below −band is **high** (every roll costs money), below the {h}%/yr cost of carry **elevated**, above it **low**. Same as the market monitor.\n- **Short physical, long hedges**: rolling a long hedge costs the contango. Carry above {h}%/yr is **elevated**, above twice that **high**. Backwardation does not cost roll money, but signals a tight market where covering forward sales gets expensive: below −band **elevated**, below −{h}%/yr **high**.\n- **Close to flat** (between −10% and +10%): low; only timing gaps matter.\n\n**Roll result** = net position × hedge ratio × carry: what rolling the hedges earns (+) or costs (−) per year, as a share of that commodity\'s part of the book.\n\n**Margin on hedges** looks at the last 5-day move in σ against the hedges: up for short hedges, down for long hedges. ≥ 1 σ elevated, ≥ 2 σ high.'],
+prFc:['Range of outcomes','A statistical spread of what could happen in the next 10 (2 weeks) and 21 (1 month) trading days, based on today\'s volatility and how the commodities moved together in the past.\n- **Cash margin on hedges**: variation margin paid (−) or received (+) on the futures hedges. This is the liquidity need that would show up in facility usage.\n- **Unhedged P&L**: gain or loss on the open part of the position.\n- **Price of the mix**: weighted price change of the client\'s commodities.\n\nThe model forecasts **how wide** outcomes can be, not **which way** prices go. GARCH captures that calm periods are followed by calm and volatile by volatile; ranges are reasonably reliable at 2–4 weeks, less so for shocks with no precedent.']});
+Object.assign(H.nl,{
+prIntro:['Transactieprofiel van de klant','Een eenvoudig model van hoe een klant handelt, om een gesprek voor te bereiden:\n- **Commodity-mix**: wat de klant verhandelt, als aandeel van omzet of exposure.\n- **Gemiddelde netto positie**: van volledig **short** (vooruit verkocht, nog niet ingekocht) tot volledig **long** (houdt voorraad), als aandeel van het boek.\n- **Hedge ratio**: hoeveel van die netto positie met futures is afgedekt. Een long klant dekt af met short futures; een short klant met long futures.\n- **Geografie**: waar de klant inkoopt en verkoopt. Gebruikt voor notities over basisrisico.\n\nDezelfde marktdata wordt dan vanuit de klant gelezen: een curve die een voorraadhouder pijn doet, kan een vooruitverkoper helpen, en andersom.'],
+prBook:['Handelsboek','De gemiddelde omvang van het handelsboek van de klant (exposure of voorraad plus open termijnposities), in EUR miljoen. Alleen gebruikt om percentages om te zetten in bedragen bij de bandbreedte van uitkomsten. Valuta wordt genegeerd.'],
+prPos:['Gemiddelde netto positie','Waar de klant meestal zit, als aandeel van het boek:\n- **+100%**: alles ingekocht en als voorraad aangehouden, nog niet verkocht.\n- **0%**: back-to-back, inkoop gedekt door verkoop.\n- **−100%**: alles vooruit verkocht, nog niet ingekocht.\n\nFysieke traders zitten zelden aan de uitersten; de meeste tussen +20% en +80% (voorraadhouders) of −20% en −60% (vooruitverkopers).'],
+prHedge:['Hedge ratio','Het deel van de netto positie dat met beursfutures is afgedekt. De rest is open prijsrisico. Hedges in futures geven dagelijks **variation margin** in contanten; daar komt de liquiditeitsbehoefte in de bandbreedte van uitkomsten vandaan.'],
+prMix:['Commodity-mix','Voeg de commodities toe die de klant verhandelt, met hun aandeel in omzet of exposure. De gewichten worden naar 100% geschaald, dus ruwe getallen volstaan. TTF heeft op deze site een prijs maar geen curve.'],
+prGeo:['Geografie','De regio\'s waar de klant inkoopt en verkoopt. De pagina gebruikt ze voor notities over de keuze van benchmark en basisrisico (bijv. WTI-hedges voor een Europees boek, CBOT-hedges voor Braziliaanse sojabonen). Ze veranderen de cijfers niet.'],
+prCurve:['Curve voor deze klant','Dezelfde curve kan de ene klant helpen en de andere schaden:\n- **Long voorraad, short hedges**: carry onder −band is **hoog** (elke rol kost geld), onder {h}%/jaar aan kosten **verhoogd**, daarboven **laag**. Gelijk aan de marktmonitor.\n- **Short fysiek, long hedges**: het rollen van een long hedge kost de contango. Carry boven {h}%/jaar is **verhoogd**, boven het dubbele **hoog**. Backwardation kost geen rolgeld, maar wijst op een krappe markt waarin het dekken van vooruitverkopen duur wordt: onder −band **verhoogd**, onder −{h}%/jaar **hoog**.\n- **Bijna vlak** (tussen −10% en +10%): laag; alleen tijdsverschillen tellen.\n\n**Rolresultaat** = netto positie × hedge ratio × carry: wat het rollen van de hedges per jaar oplevert (+) of kost (−), als aandeel van het deel van het boek in die commodity.\n\n**Margin op hedges** kijkt naar de beweging van de laatste 5 dagen in σ tegen de hedges in: omhoog voor short hedges, omlaag voor long hedges. ≥ 1 σ verhoogd, ≥ 2 σ hoog.'],
+prFc:['Bandbreedte van uitkomsten','Een statistische spreiding van wat er de komende 10 (2 weken) en 21 (1 maand) handelsdagen kan gebeuren, op basis van de volatiliteit van vandaag en hoe de commodities in het verleden samen bewogen.\n- **Cash margin op hedges**: variation margin betaald (−) of ontvangen (+) op de futures-hedges. Dit is de liquiditeitsbehoefte die in het gebruik van de faciliteit zou opduiken.\n- **Resultaat niet-afgedekt deel**: winst of verlies op het open deel van de positie.\n- **Prijs van de mix**: gewogen prijsverandering van de commodities van de klant.\n\nHet model voorspelt **hoe breed** de uitkomsten kunnen zijn, niet **welke kant** de prijzen op gaan. GARCH vangt dat rustige periodes gevolgd worden door rust en volatiele door volatiliteit; de bandbreedtes zijn redelijk betrouwbaar op 2–4 weken, minder bij schokken zonder precedent.']});
+
+const REGIONS=['eu','na','sa','bs','af','me','ap'];
+const PRESETS={grain:{pos:70,hedge:90,book:50,geo:['eu','na','sa'],mix:[['ZW',40],['ZC',35],['ZS',25]]},
+ oilprod:{pos:-40,hedge:80,book:80,geo:['eu'],mix:[['HO',60],['RB',30],['BZ',10]]},
+ softs:{pos:60,hedge:75,book:40,geo:['sa','af'],mix:[['KC',50],['CC',40],['SB',10]]},
+ energy:{pos:5,hedge:85,book:120,geo:['eu','me'],mix:[['BZ',50],['CL',15],['NG',10],['TTF',25]]}};
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const fromPreset=k=>{const p=PRESETS[k];return{name:T[L].preset[k],preset:k,pos:p.pos,hedge:p.hedge,book:p.book,geo:[...p.geo],mix:p.mix.map(q=>[...q])}};
+let PR=lsGet('ccm-profile-cur',null);if(!PR||!Array.isArray(PR.mix))PR=fromPreset('grain');
+const saved=()=>lsGet('ccm-profiles',{});
+const keepCur=()=>lsSet('ccm-profile-cur',PR);
+const eur=x=>x==null||!isFinite(x)?'–':(x<0?'−':x>0?'+':'')+'€'+nf(Math.abs(x),1)+' m';
+const mdi=s=>inl(s); // inline **bold**
+
+// ---------- tabs ----------
+let TAB=location.hash==='#profile'?'profile':'market';
+function showTab(k,push){TAB=k;$('tab-market').hidden=k!=='market';$('tab-profile').hidden=k!=='profile';
+ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===k));
+ if(push)history.replaceState(null,'',k==='profile'?'#profile':location.pathname+location.search);
+ if(D){if(k==='profile')drawProfile();else{drawP();drawC()}}
+ requestAnimationFrame(()=>Object.values(charts).forEach(c=>c.resize()))}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab,true));
+
+// ---------- profile form ----------
+const mixW=()=>{const m=PR.mix.filter(q=>D&&D.meta[q[0]]&&+q[1]>0),s=m.reduce((a,q)=>a+ +q[1],0);return s>0?m.map(q=>[q[0],q[1]/s]):[]};
+function prForm(){$('prName').value=PR.name||'';$('prBook').value=PR.book;$('prPos').value=PR.pos;$('prHedge').value=PR.hedge;
+ const ps=$('prPreset');ps.innerHTML='';ps.append(new Option(t('prCustom'),''));for(const k in PRESETS)ps.append(new Option(t('preset.'+k),k));ps.value='';
+ const sv=$('prSaved'),S0=saved();sv.innerHTML='';sv.append(new Option(t('prNew'),''));Object.keys(S0).sort().forEach(n=>sv.append(new Option(n,n)));sv.value=S0[PR.name]?PR.name:'';
+ const g=$('prGeo');g.innerHTML='';for(const r of REGIONS){const b=document.createElement('button');b.type='button';b.textContent=t('geo.'+r);b.setAttribute('aria-pressed',PR.geo.includes(r));
+  b.onclick=()=>{PR.geo=PR.geo.includes(r)?PR.geo.filter(x=>x!==r):[...PR.geo,r];b.setAttribute('aria-pressed',PR.geo.includes(r));changed(false)};g.append(b)}
+ prMixUI();prLabels()}
+function prMixUI(){const tb=$('prMix');tb.innerHTML='';
+ PR.mix.forEach((q,i)=>{const tr=document.createElement('tr'),a=document.createElement('td'),b=document.createElement('td'),c=document.createElement('td');
+  const sel=document.createElement('select');sel.setAttribute('aria-label',t('lCom'));for(const g of ['energy','agri']){const og=document.createElement('optgroup');og.label=t(g);
+   for(const [r,m] of Object.entries(D.meta).filter(([,m])=>m.group===g))og.append(new Option(nm(r)+(m.curve?'':' *'),r));sel.append(og)}
+  sel.value=q[0];sel.onchange=()=>{q[0]=sel.value;changed(true)};
+  const w=document.createElement('input');w.type='number';w.min=0;w.max=100;w.step=5;w.value=q[1];w.setAttribute('aria-label',t('prW'));w.oninput=()=>{q[1]=Math.max(0,+w.value||0);prSum();changed(true,true)};
+  const x=document.createElement('button');x.type='button';x.className='x';x.textContent='×';x.setAttribute('aria-label',(L==='nl'?'Verwijder ':'Remove ')+nm(q[0]));x.onclick=()=>{PR.mix.splice(i,1);prMixUI();changed(true)};
+  a.append(sel);b.append(w,' %');c.append(x);tr.append(a,b,c);tb.append(tr)});prSum()}
+function prSum(){const s=PR.mix.reduce((a,q)=>a+(+q[1]||0),0);$('prSum').textContent=t('prSum',{s:nf(s,0)})}
+function prLabels(){const p=PR.pos,h=PR.hedge;$('prPosV').textContent=(p>0?'+':'')+p+'% '+(p>=10?t('prLong').split(' (')[0]:p<=-10?t('prShort').split(' (')[0]:t('prFlatE')).toLowerCase();
+ $('prHedgeV').textContent=h+'%';
+ const k=p>=10?'stLong':p<=-10?'stShort':'stFlat';$('prStance').innerHTML=t(k).replace('{p}',Math.abs(p)).replace('{h}',h)+(h===0&&Math.abs(p)>=10?t('stNoHedge'):'')}
+let fcTimer=null;
+function changed(sim,debounce){keepCur();prLabels();if(!D)return;prNow();prNotes();
+ clearTimeout(fcTimer);if(sim)fcTimer=setTimeout(prForecast,debounce?350:0);else prForecast()}
+function bindProfile(){
+ $('prName').oninput=()=>{PR.name=$('prName').value;keepCur()};
+ $('prBook').oninput=()=>{PR.book=Math.max(0,+$('prBook').value||0);changed(false)};
+ $('prPos').oninput=()=>{PR.pos=+$('prPos').value;changed(false)};
+ $('prHedge').oninput=()=>{PR.hedge=+$('prHedge').value;changed(false)};
+ $('prAdd').onclick=()=>{const used=new Set(PR.mix.map(q=>q[0]));const r=Object.keys(D.meta).find(x=>!used.has(x))||'CL';PR.mix.push([r,10]);prMixUI();changed(true)};
+ $('prPreset').onchange=()=>{const k=$('prPreset').value;if(!k)return;PR=fromPreset(k);keepCur();prForm();changed(true)};
+ $('prSaved').onchange=()=>{const n=$('prSaved').value;if(!n)return;const p=saved()[n];if(p){PR=JSON.parse(JSON.stringify(p));keepCur();prForm();changed(true)}};
+ const msg=s=>{$('prMsg').textContent=s;setTimeout(()=>{if($('prMsg').textContent===s)$('prMsg').textContent=''},4000)};
+ $('prSave').onclick=()=>{const n=(PR.name||'').trim();if(!n){msg(t('prNeedName'));$('prName').focus();return}const S0=saved();S0[n]=JSON.parse(JSON.stringify(PR));lsSet('ccm-profiles',S0);prForm();msg(t('prSavedMsg',{n}))};
+ $('prDel').onclick=()=>{const n=$('prSaved').value||PR.name;const S0=saved();if(!S0[n])return;delete S0[n];lsSet('ccm-profiles',S0);prForm();msg(t('prDelMsg',{n}))};
+ $('prExp').onclick=()=>{const S0=saved();if(PR.name)S0[PR.name]=PR;const blob=new Blob([JSON.stringify({type:'ccm-profiles',version:1,profiles:S0},null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='client-profiles.json';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+ $('prImpB').onclick=()=>$('prImp').click();
+ $('prImp').onchange=()=>{const f=$('prImp').files[0];if(!f)return;f.text().then(s=>{const j=JSON.parse(s),ps=j.profiles||(j.mix?{[j.name||'Imported']:j}:null);if(!ps)throw 0;
+   const S0=saved();let n=0;for(const [k,v] of Object.entries(ps))if(v&&Array.isArray(v.mix)){S0[k]=Object.assign({name:k,pos:0,hedge:0,book:50,geo:[]},v);n++}lsSet('ccm-profiles',S0);prForm();msg(t('prImpMsg',{n}))}).catch(()=>msg(t('prImpErr'))).finally(()=>{$('prImp').value=''})};
+ $('prPrint').onclick=()=>window.print()}
+
+// ---------- today's curves from the client's side ----------
+function clientCurve(r){const s=S(r),m=D.meta[r],c=s.carry,p=PR.pos/100,hh=hurdle(),b=band();
+ if(!m||!m.curve||c==null)return{lv:null,why:t('cv.na')};
+ if(Math.abs(p)<.1)return{lv:'low',why:t('cv.flat')};
+ if(p>0){const lv=riskOf(r)||(c<-b?'high':c<hh?'elevated':'low');return{lv,why:t('cv.long.'+lv).replace('{h}',nf(hh,0)),k:'long'+(lv==='high'?'High':lv==='elevated'?'El':'')}}
+ if(c>2*hh)return{lv:'high',why:t('cv.short.high').replace('{x}',nf(2*hh,0)),k:'shortHigh'};
+ if(c>hh)return{lv:'elevated',why:t('cv.short.elevated'),k:'shortEl'};
+ if(c<-hh)return{lv:'high',why:t('cv.short.sqHigh'),k:'sqHigh'};
+ if(c<-b)return{lv:'elevated',why:t('cv.short.sqEl'),k:'sqEl'};
+ return{lv:'low',why:t('cv.short.low')}}
+function clientMargin(r){const s=S(r),p=PR.pos/100,h=PR.hedge/100,z=s.margin_z5;
+ if(Math.abs(p)<.1||h===0)return{lv:null,txt:t('mg.none')};if(z==null)return{lv:null,txt:'–'};
+ const adv=p>0?z:-z;const lv=adv>=2?'high':adv>=1?'elevated':'low';
+ return{lv,adv,txt:t('mg.z',{z:nf(Math.abs(z),1),dir:t(z>=0?'mg.up':'mg.down')})}}
+const RANK={low:0,elevated:1,high:2};
+function prNow(){const W=mixW(),p=PR.pos/100,h=PR.hedge/100,tb=$('prTab');tb.innerHTML='';
+ let wc=0,wcN=0,roll=0,cur={low:0,elevated:0,high:0},mg=null;
+ for(const [r,w] of W){const m=D.meta[r],s=S(r),pr=lastPrice(r),cv=clientCurve(r),mm=clientMargin(r),tr=document.createElement('tr');
+  if(s.carry!=null&&m.curve){wc+=w*s.carry;wcN+=w;roll+=w*p*h*s.carry}if(cv.lv)cur[cv.lv]+=w;if(mm.lv&&(!mg||RANK[mm.lv]>RANK[mg]))mg=mm.lv;
+  const td=(v,n)=>{const c=document.createElement('td');if(n)c.className='n';if(v instanceof Node)c.append(v);else c.textContent=v;tr.append(c);return c};
+  td(nm(r));td(nf(w*100,0)+'%',1);td(pr?nf(pr.v)+' '+m.unit:'–',1);td(m.curve?pct(s.carry):'–',1);
+  const c1=td('');if(cv.lv)c1.append(badge('r-'+cv.lv,t('risk.'+cv.lv)));const wy=document.createElement('span');wy.className='why';wy.textContent=cv.why;c1.append(wy);
+  td(m.curve&&s.carry!=null&&Math.abs(p)>=.1?pct(p*h*s.carry):'–',1);
+  const c2=td('');if(mm.lv)c2.append(badge('r-'+mm.lv,t('risk.'+mm.lv)),' ');const mt=document.createElement('span');mt.className='why';mt.textContent=mm.txt;c2.append(mt);
+  tr.onclick=()=>{showTab('market',true);P.r=r;$('pSel').value=r;setRange(P.range);if(m.curve){C.r=r;$('cSel').value=r;drawC()}$('prijs').scrollIntoView({behavior:'smooth'})};
+  tb.append(tr)}
+ const tot=cur.low+cur.elevated+cur.high,ov=!tot?null:cur.high>=.25?'high':cur.high+cur.elevated>=.4?'elevated':'low';
+ const tiles=[[t('tCarry'),wcN?pct(wc/wcN)+' '+t('yr'):'–'],[t('tRoll'),wcN&&Math.abs(p)>=.1?pct(roll):'–'],[t('tCurve'),ov],[t('tMargin'),mg],[t('tOpen'),nf(Math.abs(p)*(1-h)*100,0)+'%'],[t('tMc'),'mc']];
+ const el=$('prTiles');el.innerHTML='';for(const [l,v] of tiles){const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');
+  if(v==='mc'){b.id='prMcTile';b.textContent='…'}else if(v in RANK)b.append(badge('r-'+v,t('risk.'+v)));else b.textContent=v==null?'–':v;s.textContent=l;d.append(b,s);el.append(d)}}
+
+// ---------- statistics: GARCH(1,1) + filtered historical simulation ----------
+function nelder(f,x0,it=250){let S0=[x0,[x0[0]+.6,x0[1]],[x0[0],x0[1]+.6]].map(x=>[x,f(x)]);
+ const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+ for(let k=0;k<it;k++){S0.sort((a,b)=>a[1]-b[1]);const [B,G,Wo]=S0,c=mid(B[0],G[0]),at=q=>[c[0]+q*(Wo[0][0]-c[0]),c[1]+q*(Wo[0][1]-c[1])];
+  const r=at(-1),fr=f(r);
+  if(fr<B[1]){const e=at(-2),fe=f(e);S0[2]=fe<fr?[e,fe]:[r,fr]}
+  else if(fr<G[1])S0[2]=[r,fr];
+  else{const ct=at(.5),fc=f(ct);if(fc<Wo[1])S0[2]=[ct,fc];else{const m1=mid(B[0],G[0]),m2=mid(B[0],Wo[0]);S0[1]=[m1,f(m1)];S0[2]=[m2,f(m2)]}}
+  if(Math.abs(S0[2][1]-S0[0][1])<1e-8)break}
+ S0.sort((a,b)=>a[1]-b[1]);return S0[0][0]}
+function retSeries(r){const raw=D.daily[r];if(!raw||raw.d.length<60)return[];const last=raw.d[raw.d.length-1],cut=iso(pt(last)-5*365.25*DAY);
+ const a=D.adj&&D.adj[r],am=new Map();let a0='9999';
+ if(a&&a.d.length>20){a0=a.d[0];for(let i=1;i<a.d.length;i++)if(a.v[i]>0&&a.v[i-1]>0)am.set(a.d[i],Math.log(a.v[i]/a.v[i-1]))}
+ const out=[];
+ for(let i=1;i<raw.d.length;i++){const d=raw.d[i];if(d<cut||d>a0)continue;const v1=raw.v[i],v0=raw.v[i-1];if(!(v1>0&&v0>0)||pt(d)-pt(raw.d[i-1])>7*DAY)continue;out.push([d,Math.log(v1/v0),1])}
+ for(const [d,x] of am)out.push([d,x,0]);
+ const ab=out.map(q=>Math.abs(q[1]));
+ for(let i=0;i<out.length;i++){if(!out[i][2])continue;const w=ab.slice(Math.max(0,i-60),i+1).sort((x,y)=>x-y),c=5*1.4826*(w[w.length>>1]||1e-3);
+  if(out[i][1]>c)out[i][1]=c;else if(out[i][1]<-c)out[i][1]=-c}
+ return out}
+const GC={};
+function gfit(r){const key=r+'|'+D.generated;if(key in GC)return GC[key];const R=retSeries(r);if(R.length<120)return GC[key]=null;
+ const x=R.map(q=>q[1]),n=x.length,mu=x.reduce((a,b)=>a+b,0)/n,e=x.map(v=>v-mu),vl=e.reduce((a,b)=>a+b*b,0)/n,sg=u=>1/(1+Math.exp(-u));
+ const run=(P,s,keep)=>{const a=P*s,b=P*(1-s),w=vl*(1-P);let h=vl,ll=0;const z=keep?new Float64Array(n):null;
+  for(let i=0;i<n;i++){ll+=Math.log(h)+e[i]*e[i]/h;if(keep)z[i]=e[i]/Math.sqrt(h);h=w+a*e[i]*e[i]+b*h}return keep?{h,z}:ll};
+ const u=nelder(v=>run(.999*sg(v[0]),sg(v[1])),[2.5,-2]),P=.999*sg(u[0]),s=sg(u[1]),o=run(P,s,true);
+ const l1=e.slice(-252);return GC[key]={vl,a:P*s,b:P*(1-s),w:vl*(1-P),h1:o.h,z:o.z,d:R.map(q=>q[0]),vol1y:Math.sqrt(l1.reduce((a,b)=>a+b*b,0)/l1.length*252)*100,volNow:Math.sqrt(o.h*252)*100}}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const NS=2000,HD=21;const SIM={};
+function simulate(codes){const key=codes.join(',')+'|'+D.generated;if(SIM[key])return SIM[key];
+ const ok=codes.filter(r=>gfit(r)),G=ok.map(gfit),k=ok.length;if(!k)return null;
+ const maps=G.map(g=>{const m=new Map();g.d.forEach((d,i)=>m.set(d,g.z[i]));return m});
+ const dates=G[0].d.filter(d=>maps.every(m=>m.has(d))),joint=dates.length>=250,rows=joint?dates.map(d=>maps.map(m=>m.get(d))):null;
+ const out=new Float32Array(NS*HD*k),rnd=rng(20261211),h=new Float64Array(k),cum=new Float64Array(k);
+ for(let p=0;p<NS;p++){for(let j=0;j<k;j++){h[j]=G[j].h1;cum[j]=0}
+  for(let t=0;t<HD;t++){const row=joint?rows[Math.floor(rnd()*rows.length)]:null;
+   for(let j=0;j<k;j++){const g=G[j],z=joint?row[j]:g.z[Math.floor(rnd()*g.z.length)],x=Math.sqrt(h[j])*z;cum[j]+=x;h[j]=g.w+g.a*x*x+g.b*h[j];out[(p*HD+t)*k+j]=Math.expm1(cum[j])}}}
+ return SIM[key]={codes:ok,out,k,joint}}
+const qtl=(a,p)=>{const i=(a.length-1)*p,l=Math.floor(i),u=Math.ceil(i);return a[l]+(a[u]-a[l])*(i-l)};
+function carryRange(r,hd){const s=D.curves.daily[r];if(!s||!s.carry)return null;const c=s.carry,xs=[],ys=[];
+ for(let i=1;i<c.length;i++)if(c[i]!=null&&c[i-1]!=null){xs.push(c[i-1]);ys.push(c[i])}if(xs.length<40)return null;
+ const n=xs.length,mx=xs.reduce((a,b)=>a+b,0)/n,my=ys.reduce((a,b)=>a+b,0)/n;let sxy=0,sxx=0;for(let i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)**2}
+ let b=Math.min(.995,Math.max(0,sxy/sxx));const a=my-b*mx,mu=a/(1-b);let se=0;for(let i=0;i<n;i++)se+=(ys[i]-a-b*xs[i])**2;const sd=Math.sqrt(se/(n-2));
+ let x0=null;for(let i=c.length-1;i>=0;i--)if(c[i]!=null){x0=c[i];break}if(x0==null)return null;
+ const m=mu+b**hd*(x0-mu),v=sd*sd*(1-b**(2*hd))/(1-b*b),z=1.645*Math.sqrt(v);return[m-z,m+z]}
+
+// ---------- range of outcomes ----------
+const FC={metric:'margin'};
+function bizDays(n){const o=[];let d=new Date();d.setUTCHours(0,0,0,0);while(o.length<n){d=new Date(d.getTime()+DAY);const w=d.getUTCDay();if(w&&w<6)o.push(d.getTime())}return o}
+function prForecast(){const W=mixW(),p=PR.pos/100,h=PR.hedge/100,B=PR.book||0;
+ segs($('fcMetric'),[['margin',t('fcm.margin')],['open',t('fcm.open')],['index',t('fcm.index')]],FC.metric,v=>{FC.metric=v;prForecast()});
+ const sim=W.length?simulate(W.map(q=>q[0])):null,st=$('fcStats'),tb=$('fcTab');st.innerHTML='';tb.innerHTML='';
+ if(!sim){chart('fcChart').clear();st.textContent=t('fcNone');const mt=$('prMcTile');if(mt)mt.textContent='–';return}
+ const wOf=r=>(W.find(q=>q[0]===r)||[0,0])[1],wsum=sim.codes.reduce((a,r)=>a+wOf(r),0)||1;
+ const coef=sim.codes.map(r=>{const w=wOf(r);return FC.metric==='margin'?-p*h*w*B:FC.metric==='open'?p*(1-h)*w*B:w/wsum*100});
+ const mcoef=sim.codes.map(r=>-p*h*wOf(r)*B);
+ const val=(c,pi,t0)=>{let v=0;for(let j=0;j<sim.k;j++)v+=c[j]*sim.out[(pi*HD+t0)*sim.k+j];return v};
+ const qs=[.05,.25,.5,.75,.95],band5=qs.map(()=>[0]),buf=new Float64Array(NS);
+ for(let t0=0;t0<HD;t0++){for(let pi=0;pi<NS;pi++)buf[pi]=val(coef,pi,t0);const s=Array.from(buf).sort((a,b)=>a-b);qs.forEach((q,i)=>band5[i].push(qtl(s,q)))}
+ const mc=[];for(let pi=0;pi<NS;pi++)mc.push(val(mcoef,pi,HD-1));mc.sort((a,b)=>a-b);const mc5=qtl(mc,.05);
+ const mt=$('prMcTile');if(mt)mt.textContent=Math.abs(p)<.1||h===0||!B?'–':mc5<0?'€'+nf(-mc5,1)+' m':'€0 m';
+ const isM=FC.metric!=='index',fmt=v=>isM?eur(v):pct(v),days=bizDays(HD),xl=[L==='nl'?'nu':'now',...days.map(x=>new Date(x).toLocaleDateString(loc(),{day:'numeric',month:'short',timeZone:'UTC'}))];
+ const o=base(),br=css('--brand'),mute=css('--mute');o.xAxis.type='category';o.xAxis.data=xl;o.xAxis.boundaryGap=false;o.yAxis.name=isM?t('fcUnitM'):t('fcUnitP');o.yAxis.nameTextStyle={color:mute};o.yAxis.scale=false;
+ o.tooltip.formatter=ps=>{const i=ps[0].dataIndex;return esc(xl[i])+(i?' (+'+i+')':'')+'<br>P95: <b>'+fmt(band5[4][i])+'</b><br>P75: '+fmt(band5[3][i])+'<br>'+(L==='nl'?'Mediaan':'Median')+': '+fmt(band5[2][i])+'<br>P25: '+fmt(band5[1][i])+'<br>P5: <b>'+fmt(band5[0][i])+'</b>'};
+ const diff=(a,b)=>a.map((v,i)=>v-b[i]);
+ o.series=[{type:'line',stack:'o',data:band5[0],symbol:'none',lineStyle:{opacity:0},silent:true},{type:'line',stack:'o',data:diff(band5[4],band5[0]),symbol:'none',lineStyle:{opacity:0},areaStyle:{color:al(br,.13)},silent:true},
+  {type:'line',stack:'i',data:band5[1],symbol:'none',lineStyle:{opacity:0},silent:true},{type:'line',stack:'i',data:diff(band5[3],band5[1]),symbol:'none',lineStyle:{opacity:0},areaStyle:{color:al(br,.25)},silent:true},
+  {type:'line',data:band5[2],symbol:'none',lineStyle:{width:2,color:br},markLine:{silent:true,symbol:'none',label:{color:mute,formatter:x=>x.name},lineStyle:{type:'dashed',color:mute},data:[{xAxis:10,name:t('fcH2')},{xAxis:21,name:t('fcH1')}]}},
+  {type:'line',data:band5[0],symbol:'none',lineStyle:{width:1,type:'dotted',color:css('--bwd')}}];
+ o.grid.right=44;o.series.forEach(s=>s.name='');o.series[4].name=L==='nl'?'Mediaan':'Median';chart('fcChart').setOption(o,true);
+ const add=(l,v)=>{const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');b.textContent=v;s.textContent=l;d.append(b,s);st.append(d)};
+ for(const [hz,i] of [[t('fcH2'),10],[t('fcH1'),21]]){add(t('fcS.p5',{h:hz}),fmt(band5[0][i]));add(t('fcS.p50',{h:hz}),fmt(band5[2][i]));add(t('fcS.p95',{h:hz}),fmt(band5[4][i]))}
+ sim.codes.forEach((r,j)=>{const g=gfit(r),pr=lastPrice(r),m=D.meta[r],tr=document.createElement('tr'),rg=t0=>{const a=[];for(let pi=0;pi<NS;pi++)a.push(sim.out[(pi*HD+t0)*sim.k+j]);a.sort((x,y)=>x-y);return[qtl(a,.05),qtl(a,.95)]};
+  const fr=(t0)=>{if(!pr)return'–';const [lo,hi]=rg(t0);return nf(pr.v*(1+lo))+' – '+nf(pr.v*(1+hi))+' ('+pct(lo*100,0)+' / '+pct(hi*100,0)+')'};
+  const cr=m.curve?carryRange(r,HD):null,s=S(r);
+  for(const [v,n] of [[nm(r)],[pr?nf(pr.v)+' '+m.unit:'–',1],[fr(9),1],[fr(20),1],[nf(g.volNow,0)+'% / '+nf(g.vol1y,0)+'%',1],[cr&&s.carry!=null?pct(s.carry)+' → '+pct(cr[0])+' … '+pct(cr[1]):'–',1]]){const c=document.createElement('td');c.textContent=v;if(n)c.className='n';tr.append(c)}
+  tb.append(tr)});
+ prNotes(mc5)}
+
+// ---------- discussion points ----------
+let lastMc=null;
+function prNotes(mc5){if(mc5!==undefined)lastMc=mc5;const W=mixW(),p=PR.pos/100,h=PR.hedge/100,B=PR.book||0,q=[],has=r=>W.some(x=>x[0]===r),g=x=>PR.geo.includes(x);
+ const Q=(k,v)=>{let s=t('q.'+k);for(const x in v||{})s=s.replace('{'+x+'}',v[x]);return s};
+ for(const [r] of W){const cv=clientCurve(r),s=S(r);if(cv.k&&cv.lv!=='low'){const rv=p>0&&s.roll1!=null&&s.roll1<s.carry?pct(s.carry)+(L==='nl'?'/jaar; eerstvolgende rol ':'/yr; next roll ')+pct(s.roll1):pct(s.carry);q.push([RANK[cv.lv],Q(cv.k,{c:nm(r),v:rv})])}}
+ for(const [r] of W){const mm=clientMargin(r);if(mm.lv==='high'||mm.lv==='elevated')q.push([RANK[mm.lv],Q('margin',{c:nm(r),z:nf(mm.adv,1)})])}
+ if(lastMc!=null&&lastMc<0&&B&&h>0&&Math.abs(p)>=.1)q.push([1.5,Q('mc',{m:nf(-lastMc,1),p:nf(-lastMc/B*100,0)})]);
+ if(Math.abs(p)*(1-h)>=.25)q.push([1,Q('open',{p:nf(Math.abs(p)*(1-h)*100,0)})]);
+ if(h<.5&&Math.abs(p)>=.1&&h>0)q.push([.5,Q('low',{h:PR.hedge})]);
+ if(Math.abs(p)<.1)q.push([.5,Q('flat')]);
+ {const ss=W.map(([r])=>[r,S(r).season_step]).filter(x=>x[1]);if(ss.length&&Math.abs(p)>=.1&&h>0)q.push([.3,Q('season',{k:ss.map(([r,st])=>'**'+nm(r)+'** '+cl(st.from)+'→'+cl(st.to)).join(', ')})])}
+ q.sort((a,b)=>b[0]-a[0]);const list=q.length?q.slice(0,8).map(x=>x[1]):[t('q.none')];
+ $('prQ').innerHTML=list.map(s=>'<li>'+mdi(s)+'</li>').join('');
+ const n=[],nonAm=['eu','af','me','ap','bs'].some(g);
+ if(has('CL')&&!has('BZ')&&nonAm)n.push('brent');if(has('BZ')&&!has('CL')&&g('na')&&!nonAm)n.push('wti');
+ if(has('NG')&&(g('eu')||g('ap')))n.push('gas');if(has('TTF'))n.push('ttf');
+ if(['ZW','ZC','ZS','ZM','ZL'].some(has)&&(g('sa')||g('bs')||g('eu')))n.push('grain');if(has('ZW')&&g('eu'))n.push('matif');
+ if(has('CC')&&(g('af')||g('eu')))n.push('cocoa');if(has('KC'))n.push('coffee');if(PR.geo.length&&W.length)n.push('fx');if(!PR.geo.length)n.push('none');
+ $('prGeoN').innerHTML=n.map(k=>'<li>'+mdi(t('g.'+k))+'</li>').join('')}
+
+function drawProfile(){if(!D)return;if(!$('prMix').children.length&&PR.mix.length||drawProfile.lang!==L){prForm();drawProfile.lang=L}
+ $('prNowSub').textContent=t('prNowSub');prLabels();prNow();prForecast()}
+
+function render(relabel){i18n();if(!D)return;if(relabel)selects();header();notes();overview();if(TAB==='profile')drawProfile();else{drawP();drawC()}}
 const get=f=>fetch(f+'?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
 let first=true;
 function load(){Promise.all([get('data.json'),get('snapshot.json'),get('commentary.json'),get('analyst_note.json')]).then(([d,s,c,a])=>{
  if(!d){i18n();$('upd').textContent=t('loadErr',{e:'404'});return}D=d;SN=s;CM=c;AN=a;
- if(first){selects();bind();first=false}render()})}
+ if(first){selects();bind();bindProfile();first=false;showTab(TAB)}render()})}
 i18n();load();setInterval(load,5*60*1000);
 dq.addEventListener('change',()=>{if(!document.documentElement.dataset.theme)render()});
 }
